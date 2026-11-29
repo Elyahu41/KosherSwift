@@ -113,14 +113,14 @@ public class MishnaYomi {
     public var sSecondMishna = 0
     
     /// Creates an empty, unconfigured `MishnaYomi` instance.
-    init() {}
+    public init() {}
     
     /// Initializes a `MishnaYomi` instance and immediately calculates the schedule for a given date.
     ///
     /// - Parameters:
     ///   - jewishCalendar: The `JewishCalendar` instance containing the target working date.
     ///   - useHebrewText: A boolean indicating whether the calculated result should use Hebrew text formatting.
-    init(jewishCalendar: JewishCalendar, useHebrewText:Bool) {
+    public init(jewishCalendar: JewishCalendar, useHebrewText:Bool) {
         let _ = getMishnaYomi(jewishCalendar: jewishCalendar, useHebrewText: useHebrewText) // init variables
     }
     
