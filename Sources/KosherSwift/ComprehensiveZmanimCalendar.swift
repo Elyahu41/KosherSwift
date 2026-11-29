@@ -4201,11 +4201,35 @@ public class ComprehensiveZmanimCalendar: ZmanimCalendar {
      * <p>
      * This is how Rabbi Leeor Dahan calculates the zmanim for alot and tzait in the Amudei Horaah calendar.
      *
+     * The time is never later than the Sun at 8.5° below the horizon (the longer of the two offsets). Where the Sun never gets that low,
+     * the previous solar midnight is returned.
+     *
      * @return the time of alot hashachar (dawn) calculated by the Amudei Horaah calendar by adjusting the zman based off of degrees. This zman
      * should NOT be used in Israel.
       */
     public func getAlosAmudeiHoraah() -> Date? {
-        return getAmudeiHoraahBeforeSunrise(degrees: 16.04, fraction: 1)
+        guard let floor = getSunriseOffsetByDegrees(offsetZenith: AstronomicalCalendar.GEOMETRIC_ZENITH + 8.5) else {
+            return getPreviousSolarMidnight()
+        }
+        guard let seasonal = getAmudeiHoraahBeforeSunrise(degrees: 16.04, fraction: 1) else {
+            return floor
+        }
+        return min(seasonal, floor)
+    }
+
+    /// Solar midnight of the night before this date's morning.
+    public func getPreviousSolarMidnight() -> Date? {
+        let yesterday = copy()
+        yesterday.setLocalDate(localDate: getLocalDate().minusDays(1))
+        return yesterday.getSolarMidnight()
+    }
+
+    /// Misheyakir as a fraction of the time from ``getAlosAmudeiHoraah()`` to sunrise, before sunrise, so it follows dawn's 8.5° limit.
+    public func getMisheyakirAmudeiHoraah(fraction: Double) -> Date? {
+        guard let alos = getAlosAmudeiHoraah(), let sunrise = getSunriseBasedOnElevationSetting() else {
+            return nil
+        }
+        return AstronomicalCalendar.getTimeOffset(time: sunrise, offset: -(sunrise.timeIntervalSince(alos) * fraction))
     }
 
     /**
@@ -4215,7 +4239,7 @@ public class ComprehensiveZmanimCalendar: ZmanimCalendar {
      * @return the time of misheyakir calculated by the Amudei Horaah calendar by adjusting the zman based off of degrees.
       */
     public func getMisheyakir66AmudeiHoraah() -> Date? {
-        return getAmudeiHoraahBeforeSunrise(degrees: 16.04, fraction: 11.0 / 12.0) // 66 / 72
+        return getMisheyakirAmudeiHoraah(fraction: 11.0 / 12.0) // 66 / 72
     }
 
     /**
@@ -4224,7 +4248,7 @@ public class ComprehensiveZmanimCalendar: ZmanimCalendar {
      * @return the time of misheyakir calculated by the Amudei Horaah calendar by adjusting the zman based off of degrees.
       */
     public func getMisheyakir60AmudeiHoraah() -> Date? {
-        return getAmudeiHoraahBeforeSunrise(degrees: 16.04, fraction: 5.0 / 6.0) // 60 / 72
+        return getMisheyakirAmudeiHoraah(fraction: 5.0 / 6.0) // 60 / 72
     }
     
     public func getSofZmanShmaMGA72MinutesZmanisAmudeiHoraah() -> Date? {
@@ -4261,10 +4285,18 @@ public class ComprehensiveZmanimCalendar: ZmanimCalendar {
 
     /**
      * This method calculates 72 zmaniyot minutes after sunset according to the Amudei Horaah Calendar. Based on 16.04&deg which is where the sun is 72 zmaniyot minutes after sunset in Israel on the equinox, the 72 zmaniyot minutes are adjusted for the distance from the equator. This is the nightfall counterpart of ``getAlosAmudeiHoraah()``.
+     * The time is never before the Sun is 8.5° below the horizon (the later of the two), mirroring ``getAlosAmudeiHoraah()``. Where the Sun never
+     * gets that low, solar midnight is returned.
      * @return the Date representing 72 zmaniyot minutes after sunset adjusted to the users location based on the equator using degrees based in Israel.
       */
     public func getTzais72ZmanisAmudeiHoraah() -> Date? {
-        return getAmudeiHoraahAfterSunset(degrees: 16.04)
+        guard let floor = getSunsetOffsetByDegrees(offsetZenith: AstronomicalCalendar.GEOMETRIC_ZENITH + 8.5) else {
+            return getSolarMidnight()
+        }
+        guard let seasonal = getAmudeiHoraahAfterSunset(degrees: 16.04) else {
+            return floor
+        }
+        return max(seasonal, floor)
     }
     
     public func getTzaisShabbosAmudeiHoraah() -> Date? {
