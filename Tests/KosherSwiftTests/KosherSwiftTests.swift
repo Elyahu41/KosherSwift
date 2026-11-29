@@ -348,6 +348,37 @@ class KosherSwiftTests: XCTestCase {
         XCTAssertNotNil(calculator.getSofZmanBiurChametzGRA())
     }
     
+    func testAmudeiHoraah8Point5DegreeLimits() {
+        let newYork = ComprehensiveZmanimCalendar(geoLocation: GeoLocation(locationName: "NY", latitude: 40.73114, longitude: -73.79993, timeZone: TimeZone(identifier: "America/New_York")!))
+        newYork.setLocalDate(localDate: LocalDate(year: 2025, month: 3, day: 17))
+        // where the seasonal offsets are longer than the Sun reaching 8.5 degrees, nothing changes
+        XCTAssertEqual(newYork.getAlosAmudeiHoraah(), newYork.getAmudeiHoraahBeforeSunrise(degrees: 16.04, fraction: 1))
+        XCTAssertEqual(newYork.getTzais72ZmanisAmudeiHoraah(), newYork.getAmudeiHoraahAfterSunset(degrees: 16.04))
+        XCTAssertEqual(newYork.getMisheyakir60AmudeiHoraah()!.timeIntervalSince1970, newYork.getAmudeiHoraahBeforeSunrise(degrees: 16.04, fraction: 5.0 / 6.0)!.timeIntervalSince1970, accuracy: 0.001)
+
+        let oslo = ComprehensiveZmanimCalendar(geoLocation: GeoLocation(locationName: "Oslo", latitude: 59.9139, longitude: 10.7522, timeZone: TimeZone(identifier: "Europe/Oslo")!))
+        for localDate in [LocalDate(year: 2025, month: 5, day: 1), LocalDate(year: 2025, month: 12, day: 1)] {
+            oslo.setLocalDate(localDate: localDate)
+            let dawnFloor = oslo.getSunriseOffsetByDegrees(offsetZenith: AstronomicalCalendar.GEOMETRIC_ZENITH + 8.5)!
+            let nightFloor = oslo.getSunsetOffsetByDegrees(offsetZenith: AstronomicalCalendar.GEOMETRIC_ZENITH + 8.5)!
+            XCTAssertLessThanOrEqual(oslo.getAlosAmudeiHoraah()!, dawnFloor)
+            XCTAssertGreaterThanOrEqual(oslo.getTzais72ZmanisAmudeiHoraah()!, nightFloor)
+            XCTAssertLessThan(oslo.getAlosAmudeiHoraah()!, oslo.getMisheyakir60AmudeiHoraah()!)
+            XCTAssertLessThan(oslo.getMisheyakir66AmudeiHoraah()!, oslo.getMisheyakir60AmudeiHoraah()!)
+            XCTAssertLessThan(oslo.getMisheyakir60AmudeiHoraah()!, oslo.getSunriseBasedOnElevationSetting()!)
+        }
+        // a short winter day: the seasonal offsets are shorter than the Sun reaching 8.5 degrees, so the 8.5 degree times are used
+        oslo.setLocalDate(localDate: LocalDate(year: 2025, month: 12, day: 1))
+        XCTAssertEqual(oslo.getAlosAmudeiHoraah(), oslo.getSunriseOffsetByDegrees(offsetZenith: AstronomicalCalendar.GEOMETRIC_ZENITH + 8.5))
+        XCTAssertEqual(oslo.getTzais72ZmanisAmudeiHoraah(), oslo.getSunsetOffsetByDegrees(offsetZenith: AstronomicalCalendar.GEOMETRIC_ZENITH + 8.5))
+        XCTAssertLessThan(oslo.getAlosAmudeiHoraah()!, oslo.getAmudeiHoraahBeforeSunrise(degrees: 16.04, fraction: 1)!)
+        // the Sun never gets 8.5 degrees down: solar midnight on either side of the night
+        oslo.setLocalDate(localDate: LocalDate(year: 2025, month: 6, day: 21))
+        XCTAssertNil(oslo.getSunsetOffsetByDegrees(offsetZenith: AstronomicalCalendar.GEOMETRIC_ZENITH + 8.5))
+        XCTAssertEqual(oslo.getTzais72ZmanisAmudeiHoraah(), oslo.getSolarMidnight())
+        XCTAssertEqual(oslo.getAlosAmudeiHoraah(), oslo.getPreviousSolarMidnight())
+    }
+    
     func testZmanim() {
         //let geoLocation = GeoLocation(locationName: "CO", latitude: 39.6240, longitude: -104.8709, timeZone: TimeZone.current)
         //let calculator = ComplexZmanimCalendar(location: geoLocation)
