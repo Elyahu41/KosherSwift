@@ -15,7 +15,7 @@ import Foundation
  *
  * @author &copy; Eliyahu Hershfeld 2004 - 2022
  */
-public class GeoLocation: Equatable {
+open class GeoLocation: Equatable {
     /**
      * @see #getLatitude()
      * @see #setLatitude(double)
@@ -89,7 +89,7 @@ public class GeoLocation: Equatable {
      *
      * @return Returns the elevation in Meters.
      */
-    public func getElevation() -> Double {
+    open func getElevation() -> Double {
         return elevation;
     }
     
@@ -101,7 +101,7 @@ public class GeoLocation: Equatable {
      * and sunset 3 hours before sea level sunset at that location.
      * @param elevation The elevation to set in Meters. If the elevation is negative, not a number, or infinite, it will be set to 0.
      */
-    public func setElevation(elevation: Double) {
+    open func setElevation(elevation: Double) {
         if (elevation < 0) {
             self.elevation = 0
             KosherSwiftWarnings.report("The elevation \(elevation) can't be negative; using 0 for \(locationName)")
@@ -116,7 +116,7 @@ public class GeoLocation: Equatable {
     }
 
     /// The elevation in meters of the horizon at sunrise. See `setHorizonElevationAtSunrise(horizonElevationAtSunrise:)`.
-    public func getHorizonElevationAtSunrise() -> Double {
+    open func getHorizonElevationAtSunrise() -> Double {
         return horizonElevationAtSunrise
     }
 
@@ -126,14 +126,14 @@ public class GeoLocation: Equatable {
      * values are ignored and reported to ``KosherSwiftWarnings``
      * (KosherJava throws an IllegalArgumentException).
      */
-    public func setHorizonElevationAtSunrise(horizonElevationAtSunrise: Double) {
+    open func setHorizonElevationAtSunrise(horizonElevationAtSunrise: Double) {
         if GeoLocation.isValidHorizonElevation(horizonElevationAtSunrise, "horizon elevation at sunrise", locationName) {
             self.horizonElevationAtSunrise = horizonElevationAtSunrise
         }
     }
 
     /// The elevation in meters of the horizon at sunset. See `setHorizonElevationAtSunset(horizonElevationAtSunset:)`.
-    public func getHorizonElevationAtSunset() -> Double {
+    open func getHorizonElevationAtSunset() -> Double {
         return horizonElevationAtSunset
     }
 
@@ -143,7 +143,7 @@ public class GeoLocation: Equatable {
      * infinite values are ignored and reported to ``KosherSwiftWarnings``
      * (KosherJava throws an IllegalArgumentException).
      */
-    public func setHorizonElevationAtSunset(horizonElevationAtSunset: Double) {
+    open func setHorizonElevationAtSunset(horizonElevationAtSunset: Double) {
         if GeoLocation.isValidHorizonElevation(horizonElevationAtSunset, "horizon elevation at sunset", locationName) {
             self.horizonElevationAtSunset = horizonElevationAtSunset
         }
@@ -160,12 +160,12 @@ public class GeoLocation: Equatable {
     }
 
     /// The elevation used for elevation-adjusted sunrise: the elevation above the horizon at sunrise, never less than 0.
-    public func getSunriseElevation() -> Double {
+    open func getSunriseElevation() -> Double {
         return max(elevation - horizonElevationAtSunrise, 0)
     }
 
     /// The elevation used for elevation-adjusted sunset: the elevation above the horizon at sunset, never less than 0.
-    public func getSunsetElevation() -> Double {
+    open func getSunsetElevation() -> Double {
         return max(elevation - horizonElevationAtSunset, 0)
     }
     
@@ -249,7 +249,7 @@ public class GeoLocation: Equatable {
      *            used for Lakewood, NJ. <b>Note:</b> For latitudes south of the equator, a negative value should be
      *            used.
      */
-    public func setLatitude(latitude:Double) {
+    open func setLatitude(latitude:Double) {
         if (latitude > 90 || latitude < -90 || latitude.isNaN) {
             KosherSwiftWarnings.report("The latitude \(latitude) must be between -90 and 90; it wasn't changed (\(self.latitude)) for \(locationName)")
             return // do nothing
@@ -270,7 +270,7 @@ public class GeoLocation: Equatable {
      * @param direction
      *            N for north and S for south.
      */
-    public func setLatitude(degrees: Int, minutes: Int, seconds: Double, direction:String) {
+    open func setLatitude(degrees: Int, minutes: Int, seconds: Double, direction:String) {
         var tempLat = Double(degrees) + ((Double(minutes) + (seconds / 60.0)) / 60.0);
         if (tempLat > 90 || tempLat < 0 || tempLat.isNaN) {
             KosherSwiftWarnings.report("The latitude \(degrees)° \(minutes)' \(seconds)\" must be between 0 and 90 degrees; it wasn't changed for \(locationName)")
@@ -288,7 +288,7 @@ public class GeoLocation: Equatable {
     /**
      * @return Returns the latitude.
      */
-    public func getLatitude() -> Double {
+    open func getLatitude() -> Double {
         return latitude;
     }
     
@@ -301,7 +301,7 @@ public class GeoLocation: Equatable {
      *            href="https://en.wikipedia.org/wiki/Prime_Meridian">Prime Meridian</a> (Greenwich) a negative value
      *            should be used.
      */
-    public func setLongitude(longitude:Double) {
+    open func setLongitude(longitude:Double) {
         if (longitude > 180 || longitude < -180 || longitude.isNaN) {
             KosherSwiftWarnings.report("The longitude \(longitude) must be between -180 and 180; it wasn't changed (\(self.longitude)) for \(locationName)")
             return // Do nothing
@@ -322,7 +322,7 @@ public class GeoLocation: Equatable {
      * @param direction
      *            E for east of the <a href="https://en.wikipedia.org/wiki/Prime_Meridian">Prime Meridian</a> or W for west of it.
      */
-    public func setLongitude(degrees: Int, minutes: Int, seconds: Double, direction:String) {
+    open func setLongitude(degrees: Int, minutes: Int, seconds: Double, direction:String) {
         var longTemp = Double(degrees) + ((Double(minutes) + (seconds / 60.0)) / 60.0);
         if (longTemp > 180 || longTemp < 0 || longTemp.isNaN) {
             KosherSwiftWarnings.report("The longitude \(degrees)° \(minutes)' \(seconds)\" must be between 0 and 180 degrees; it wasn't changed for \(locationName)")
@@ -340,14 +340,14 @@ public class GeoLocation: Equatable {
     /**
      * @return Returns the longitude.
      */
-    public func getLongitude() -> Double {
+    open func getLongitude() -> Double {
         return longitude;
     }
     
     /**
      * @return Returns the location name.
      */
-    public func getLocationName() -> String {
+    open func getLocationName() -> String {
         return locationName;
     }
     
@@ -355,14 +355,14 @@ public class GeoLocation: Equatable {
      * @param name
      *            The setter method for the display name.
      */
-    public func setLocationName(name:String) {
+    open func setLocationName(name:String) {
         self.locationName = name;
     }
     
     /**
      * @return Returns the timeZone.
      */
-    public func getTimeZone() -> TimeZone {
+    open func getTimeZone() -> TimeZone {
         return timeZone;
     }
     
@@ -372,7 +372,7 @@ public class GeoLocation: Equatable {
      * @param timeZone
      *            The timeZone to set.
      */
-    public func setTimeZone(timeZone:TimeZone) {
+    open func setTimeZone(timeZone:TimeZone) {
         self.timeZone = timeZone;
     }
     
@@ -393,7 +393,7 @@ public class GeoLocation: Equatable {
      *         East of the 15&deg; timezone line, and a negative value West of it.
      * @since 1.1
      */
-    public func getLocalMeanTimeOffset(date: Date) -> TimeInterval {
+    open func getLocalMeanTimeOffset(date: Date) -> TimeInterval {
         let timezoneOffsetMillis = Int64(getTimeZone().secondsFromGMT(for: date)) * 1000
         // KosherJava truncates the offset to whole milliseconds
         return Double(JavaMath.toLong(getLongitude() * 4 * Double(GeoLocation.MINUTE_MILLIS) - Double(timezoneOffsetMillis))) / 1000
@@ -416,7 +416,7 @@ public class GeoLocation: Equatable {
      *
      * @return the number of days to adjust the date This will typically be 0 unless the date crosses the antimeridian
      */
-    public func getAntimeridianAdjustment(date: Date) -> Int {
+    open func getAntimeridianAdjustment(date: Date) -> Int {
         let localHoursOffset = getLocalMeanTimeOffset(date: date) * 1000 / Double(GeoLocation.HOUR_MILLIS);
         
         if (localHoursOffset >= 20){// if the offset is 20 hours or more in the future (never expected anywhere other
@@ -440,7 +440,7 @@ public class GeoLocation: Equatable {
      *            the destination location
      * @return the initial bearing
      */
-    public func getGeodesicInitialBearing(location:GeoLocation) -> Double {
+    open func getGeodesicInitialBearing(location:GeoLocation) -> Double {
         return vincentyInverseFormula(location: location, formula: GeoLocation.INITIAL_BEARING);
     }
     
@@ -455,7 +455,7 @@ public class GeoLocation: Equatable {
      *            the destination location
      * @return the final bearing
      */
-    public func getGeodesicFinalBearing(location:GeoLocation) -> Double {
+    open func getGeodesicFinalBearing(location:GeoLocation) -> Double {
         return vincentyInverseFormula(location: location, formula: GeoLocation.FINAL_BEARING);
     }
     
@@ -471,7 +471,7 @@ public class GeoLocation: Equatable {
      *            the destination location
      * @return the geodesic distance in Meters
      */
-    public func getGeodesicDistance(location:GeoLocation) -> Double {
+    open func getGeodesicDistance(location:GeoLocation) -> Double {
         return vincentyInverseFormula(location: location, formula: GeoLocation.DISTANCE);
     }
     
@@ -588,7 +588,7 @@ public class GeoLocation: Equatable {
      *            destination location
      * @return the bearing in degrees
      */
-    public func getRhumbLineBearing(location:GeoLocation) -> Double {
+    open func getRhumbLineBearing(location:GeoLocation) -> Double {
         var dLon = JavaMath.toRadians(location.getLongitude() - getLongitude());
         let dPhi = log(tan(JavaMath.toRadians(location.getLatitude()) / 2 + Double.pi / 4)
                        / tan(JavaMath.toRadians(getLatitude()) / 2 + Double.pi / 4));
@@ -606,7 +606,7 @@ public class GeoLocation: Equatable {
      *            the destination location
      * @return the distance in Meters
      */
-    public func getRhumbLineDistance(location:GeoLocation) -> Double {
+    open func getRhumbLineDistance(location:GeoLocation) -> Double {
         let earthRadius = Double(6378137); // Earth's radius in meters (WGS-84)
         let dLat = JavaMath.toRadians(location.getLatitude()) - JavaMath.toRadians(getLatitude());
         var dLon = abs(JavaMath.toRadians(location.getLongitude()) - JavaMath.toRadians(getLongitude()));
@@ -626,12 +626,12 @@ public class GeoLocation: Equatable {
     }
 
     /// Converts degrees to radians, like Java's `Math.toRadians`.
-    public func toRadians(degrees:Double) -> Double {
+    open func toRadians(degrees:Double) -> Double {
         return JavaMath.toRadians(degrees)
     }
 
     /// Converts radians to degrees, like Java's `Math.toDegrees`.
-    public func toDegrees(radians:Double) -> Double {
+    open func toDegrees(radians:Double) -> Double {
         return JavaMath.toDegrees(radians)
     }
 
@@ -653,7 +653,7 @@ public class GeoLocation: Equatable {
      *
      * The location name and time zone name are XML escaped.
      */
-    public func toXML() -> String {
+    open func toXML() -> String {
         return "<GeoLocation>\n" +
             "\t<LocationName>" + ZmanimFormatter.escapeXML(getLocationName()) + "</LocationName>\n" +
             "\t<Latitude>" + "\(getLatitude())" + "</Latitude>\n" +
@@ -672,7 +672,7 @@ public class GeoLocation: Equatable {
     }
 
     /// A string representation of the location.
-    public func toString() -> String {
+    open func toString() -> String {
         return "\nLocation Name:\t\t\t" + getLocationName() +
             "\nLatitude:\t\t\t" + "\(getLatitude())" + "\u{00B0}" +
             "\nLongitude:\t\t\t" + "\(getLongitude())" + "\u{00B0}" +
@@ -688,7 +688,7 @@ public class GeoLocation: Equatable {
     }
 
     /// True if the other location has the same name, coordinates, elevations and time zone.
-    public func equals(_ other: GeoLocation) -> Bool {
+    open func equals(_ other: GeoLocation) -> Bool {
         if self === other {
             return true
         }
@@ -711,7 +711,7 @@ public class GeoLocation: Equatable {
     }
 
     /// Creates and returns a copy of this `GeoLocation`.
-    public func copy() -> GeoLocation {
+    open func copy() -> GeoLocation {
         let new = GeoLocation()
         new.locationName = self.locationName
         new.latitude = self.latitude

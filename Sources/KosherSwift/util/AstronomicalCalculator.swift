@@ -17,7 +17,7 @@ import Foundation
  *
  * @author &copy; Eliyahu Hershfeld 2004 - 2026
  */
-public class AstronomicalCalculator {
+open class AstronomicalCalculator {
     /**
      * The commonly used average solar refraction. <a href="https://www.cs.tau.ac.il//~nachum/calendar-book/index.shtml">Calendrical
      * Calculations</a> lists a more accurate global average of 34.478885263888294
@@ -87,12 +87,12 @@ public class AstronomicalCalculator {
      * If this calculator can cache its results. Calculators whose results only depend on the date, the location and the
      * zenith return true.
      */
-    public func isResultCacheable() -> Bool {
+    open func isResultCacheable() -> Bool {
         return false
     }
 
     /** Clears the cached results, for example after a setting that affects them changes. */
-    public func clearResultCache() {
+    open func clearResultCache() {
         resultCacheLock.lock()
         resultCaches = []
         resultCacheLock.unlock()
@@ -102,7 +102,7 @@ public class AstronomicalCalculator {
      * Returns if the results of the calculations are cached (true by default).
      * @return if the results are cached
      */
-    public func isUseResultCache() -> Bool {
+    open func isUseResultCache() -> Bool {
         return useResultCache
     }
 
@@ -111,7 +111,7 @@ public class AstronomicalCalculator {
      * calculating the same sunrise or sunset again.
      * @param useResultCache if the results should be cached
      */
-    public func setUseResultCache(useResultCache: Bool) {
+    open func setUseResultCache(useResultCache: Bool) {
         self.useResultCache = useResultCache
         clearResultCache()
     }
@@ -141,28 +141,28 @@ public class AstronomicalCalculator {
     }
 
     /** ``getUTCSunrise(localDate:geoLocation:zenith:adjustForElevation:)``, cached. */
-    public func getCachedUTCSunrise(localDate: LocalDate, geoLocation: GeoLocation, zenith: Double, adjustForElevation: Bool) -> Double {
+    open func getCachedUTCSunrise(localDate: LocalDate, geoLocation: GeoLocation, zenith: Double, adjustForElevation: Bool) -> Double {
         return cached(localDate, ResultKey(geoLocation, zenith, adjustForElevation, .sunrise)) {
             getUTCSunrise(localDate: localDate, geoLocation: geoLocation, zenith: zenith, adjustForElevation: adjustForElevation)
         }
     }
 
     /** ``getUTCSunset(localDate:geoLocation:zenith:adjustForElevation:)``, cached. */
-    public func getCachedUTCSunset(localDate: LocalDate, geoLocation: GeoLocation, zenith: Double, adjustForElevation: Bool) -> Double {
+    open func getCachedUTCSunset(localDate: LocalDate, geoLocation: GeoLocation, zenith: Double, adjustForElevation: Bool) -> Double {
         return cached(localDate, ResultKey(geoLocation, zenith, adjustForElevation, .sunset)) {
             getUTCSunset(localDate: localDate, geoLocation: geoLocation, zenith: zenith, adjustForElevation: adjustForElevation)
         }
     }
 
     /** ``getUTCNoon(localDate:geoLocation:)``, cached. */
-    public func getCachedUTCNoon(localDate: LocalDate, geoLocation: GeoLocation) -> Double {
+    open func getCachedUTCNoon(localDate: LocalDate, geoLocation: GeoLocation) -> Double {
         return cached(localDate, ResultKey(geoLocation, 0, false, .noon)) {
             getUTCNoon(localDate: localDate, geoLocation: geoLocation)
         }
     }
 
     /** ``getUTCMidnight(localDate:geoLocation:)``, cached. */
-    public func getCachedUTCMidnight(localDate: LocalDate, geoLocation: GeoLocation) -> Double {
+    open func getCachedUTCMidnight(localDate: LocalDate, geoLocation: GeoLocation) -> Double {
         return cached(localDate, ResultKey(geoLocation, 0, false, .midnight)) {
             getUTCMidnight(localDate: localDate, geoLocation: geoLocation)
         }
@@ -172,7 +172,7 @@ public class AstronomicalCalculator {
      * A method that returns the earth radius in KM. The value currently defaults to 6371.0088 KM.
      * @return the earthRadius the earth radius in KM.
      */
-    public func getEarthRadius() -> Double {
+    open func getEarthRadius() -> Double {
         return earthRadius
     }
 
@@ -180,7 +180,7 @@ public class AstronomicalCalculator {
      * A method that allows setting the earth's radius.
      * @param earthRadius the earthRadius to set in KM
      */
-    public func setEarthRadius(earthRadius: Double) {
+    open func setEarthRadius(earthRadius: Double) {
         self.earthRadius = earthRadius
         clearResultCache()
     }
@@ -201,7 +201,7 @@ public class AstronomicalCalculator {
      * Returns the name of the algorithm.
      * @return the descriptive name of the algorithm.
      */
-    public func getCalculatorName() -> String {
+    open func getCalculatorName() -> String {
         fatalError("getCalculatorName() must be overridden")
     }
 
@@ -219,7 +219,7 @@ public class AstronomicalCalculator {
      * - Returns: The UTC time of sunrise in 24-hour format. 5:45:00 AM will return 5.75.0. If an error was encountered in
      *   the calculation (expected behavior for some locations such as near the poles, ``Double/nan`` will be returned.
      */
-    public func getUTCSunrise(localDate: LocalDate, geoLocation: GeoLocation, zenith: Double, adjustForElevation: Bool) -> Double {
+    open func getUTCSunrise(localDate: LocalDate, geoLocation: GeoLocation, zenith: Double, adjustForElevation: Bool) -> Double {
         fatalError("getUTCSunrise must be overridden")
     }
 
@@ -236,7 +236,7 @@ public class AstronomicalCalculator {
      * - Returns: The UTC time of sunset in 24-hour format. 5:45:00 AM will return 5.75.0. If an error was encountered in
      *   the calculation (expected behavior for some locations such as near the poles, ``Double/nan`` will be returned.
      */
-    public func getUTCSunset(localDate: LocalDate, geoLocation: GeoLocation, zenith: Double, adjustForElevation: Bool) -> Double {
+    open func getUTCSunset(localDate: LocalDate, geoLocation: GeoLocation, zenith: Double, adjustForElevation: Bool) -> Double {
         fatalError("getUTCSunset must be overridden")
     }
 
@@ -250,7 +250,7 @@ public class AstronomicalCalculator {
      *   - geoLocation: The location information used for astronomical calculating sun times.
      * - Returns: the time in minutes from zero UTC
      */
-    public func getUTCNoon(localDate: LocalDate, geoLocation: GeoLocation) -> Double {
+    open func getUTCNoon(localDate: LocalDate, geoLocation: GeoLocation) -> Double {
         fatalError("getUTCNoon must be overridden")
     }
 
@@ -264,7 +264,7 @@ public class AstronomicalCalculator {
      *   - geoLocation: The location information used for astronomical calculating sun times.
      * - Returns: the time in minutes from zero UTC
      */
-    public func getUTCMidnight(localDate: LocalDate, geoLocation: GeoLocation) -> Double {
+    open func getUTCMidnight(localDate: LocalDate, geoLocation: GeoLocation) -> Double {
         fatalError("getUTCMidnight must be overridden")
     }
 
@@ -278,7 +278,7 @@ public class AstronomicalCalculator {
      * - Returns: the time in UTC hours, or ``Double/nan`` if the sun doesn't reach that azimuth (for example in the tropics
      *   where it may stay north or south of the east-west line).
      */
-    public func getTimeAtAzimuth(localDate: LocalDate, geoLocation: GeoLocation, azimuth: Double) -> Double {
+    open func getTimeAtAzimuth(localDate: LocalDate, geoLocation: GeoLocation, azimuth: Double) -> Double {
         fatalError("getTimeAtAzimuth must be overridden")
     }
 
@@ -293,7 +293,7 @@ public class AstronomicalCalculator {
      * - Returns: solar elevation in degrees. The horizon (calculated in a vacuum using the solar radius as the point) is
      *   0°, and the zenith is 90°. Refraction is added for the NOAA and Meeus calculators.
      */
-    public func getSolarElevation(date: Date, geoLocation: GeoLocation) -> Double {
+    open func getSolarElevation(date: Date, geoLocation: GeoLocation) -> Double {
         fatalError("getSolarElevation must be overridden")
     }
 
@@ -306,31 +306,31 @@ public class AstronomicalCalculator {
      *   - geoLocation: The location information
      * - Returns: the solar azimuth in degrees
      */
-    public func getSolarAzimuth(date: Date, geoLocation: GeoLocation) -> Double {
+    open func getSolarAzimuth(date: Date, geoLocation: GeoLocation) -> Double {
         fatalError("getSolarAzimuth must be overridden")
     }
 
     // MARK: - Date based convenience versions
 
     /** ``getUTCSunrise(localDate:geoLocation:zenith:adjustForElevation:)`` for the date of `date` in the location's time zone. */
-    public func getUTCSunrise(date: Date, geoLocation: GeoLocation, zenith: Double, adjustForElevation: Bool) -> Double {
+    open func getUTCSunrise(date: Date, geoLocation: GeoLocation, zenith: Double, adjustForElevation: Bool) -> Double {
         return getUTCSunrise(localDate: LocalDate(date: date, timeZone: geoLocation.getTimeZone()), geoLocation: geoLocation,
                              zenith: zenith, adjustForElevation: adjustForElevation)
     }
 
     /** ``getUTCSunset(localDate:geoLocation:zenith:adjustForElevation:)`` for the date of `date` in the location's time zone. */
-    public func getUTCSunset(date: Date, geoLocation: GeoLocation, zenith: Double, adjustForElevation: Bool) -> Double {
+    open func getUTCSunset(date: Date, geoLocation: GeoLocation, zenith: Double, adjustForElevation: Bool) -> Double {
         return getUTCSunset(localDate: LocalDate(date: date, timeZone: geoLocation.getTimeZone()), geoLocation: geoLocation,
                             zenith: zenith, adjustForElevation: adjustForElevation)
     }
 
     /** ``getUTCNoon(localDate:geoLocation:)`` for the date of `date` in the location's time zone. */
-    public func getUTCNoon(date: Date, geoLocation: GeoLocation) -> Double {
+    open func getUTCNoon(date: Date, geoLocation: GeoLocation) -> Double {
         return getUTCNoon(localDate: LocalDate(date: date, timeZone: geoLocation.getTimeZone()), geoLocation: geoLocation)
     }
 
     /** ``getUTCMidnight(localDate:geoLocation:)`` for the date of `date` in the location's time zone. */
-    public func getUTCMidnight(date: Date, geoLocation: GeoLocation) -> Double {
+    open func getUTCMidnight(date: Date, geoLocation: GeoLocation) -> Double {
         return getUTCMidnight(localDate: LocalDate(date: date, timeZone: geoLocation.getTimeZone()), geoLocation: geoLocation)
     }
 
@@ -351,7 +351,7 @@ public class AstronomicalCalculator {
      * - Parameter elevation: elevation in Meters.
      * - Returns: the adjusted zenith
      */
-    func getElevationAdjustment(elevation: Double) -> Double {
+    open func getElevationAdjustment(elevation: Double) -> Double {
         return JavaMath.toDegrees(acos(earthRadius / (earthRadius + (elevation / 1000))))
     }
 
@@ -384,7 +384,7 @@ public class AstronomicalCalculator {
      * - Returns: The zenith adjusted to include the sun's radius, refraction and ``getElevationAdjustment(elevation:)``
      *   elevation adjustment. This will only be adjusted for sunrise and sunset (if the zenith == 90°)
      */
-    func adjustZenith(zenith: Double, elevation: Double, localDate: LocalDate?) -> Double {
+    open func adjustZenith(zenith: Double, elevation: Double, localDate: LocalDate?) -> Double {
         var adjustedZenith = zenith
         if zenith == AstronomicalCalculator.GEOMETRIC_ZENITH { // only adjust if it is exactly sunrise or sunset
             if useApparentSolarRadius, let localDate = localDate {
@@ -405,7 +405,7 @@ public class AstronomicalCalculator {
      *
      * - Returns: The refraction in arcminutes.
      */
-    public func getRefraction() -> Double {
+    open func getRefraction() -> Double {
         return refraction
     }
 
@@ -416,7 +416,7 @@ public class AstronomicalCalculator {
      *
      * - Parameter refraction: The refraction in arcminutes.
      */
-    public func setRefraction(refraction: Double) {
+    open func setRefraction(refraction: Double) {
         self.refraction = refraction
         clearResultCache()
     }
@@ -427,7 +427,7 @@ public class AstronomicalCalculator {
      *
      * - Returns: The sun's radius in arcminutes.
      */
-    public func getSolarRadius() -> Double {
+    open func getSolarRadius() -> Double {
         return solarRadius
     }
 
@@ -436,7 +436,7 @@ public class AstronomicalCalculator {
      *
      * - Parameter solarRadius: The sun's radius in arcminutes. Negative and NaN values are ignored.
      */
-    public func setSolarRadius(solarRadius: Double) {
+    open func setSolarRadius(solarRadius: Double) {
         if solarRadius < 0 || solarRadius.isNaN {
             KosherSwiftWarnings.report("The solar radius \(solarRadius) must be a number of at least 0; it wasn't changed (\(self.solarRadius))")
             return
@@ -450,12 +450,12 @@ public class AstronomicalCalculator {
      * Returns if the sun's apparent radius for the date (which changes during the year with the earth's distance from the
      * sun) is used instead of the fixed ``getSolarRadius()`` (true by default).
      */
-    public func isUseApparentSolarRadius() -> Bool {
+    open func isUseApparentSolarRadius() -> Bool {
         return useApparentSolarRadius
     }
 
     /** Sets if the sun's apparent radius for the date is used instead of the fixed ``getSolarRadius()``. */
-    public func setUseApparentSolarRadius(useApparentSolarRadius: Bool) {
+    open func setUseApparentSolarRadius(useApparentSolarRadius: Bool) {
         self.useApparentSolarRadius = useApparentSolarRadius
         clearResultCache()
     }
@@ -467,7 +467,7 @@ public class AstronomicalCalculator {
      * - Parameter localDate: the date. If nil, 16 arcminutes is returned.
      * - Returns: the apparent solar radius in degrees
      */
-    public func getApparentSolarRadius(localDate: LocalDate?) -> Double {
+    open func getApparentSolarRadius(localDate: LocalDate?) -> Double {
         guard let localDate = localDate else {
             return 16.0 / 60.0
         }
@@ -496,7 +496,7 @@ public class AstronomicalCalculator {
     }
 
     /** Creates a copy of this calculator with the same settings (and an empty result cache). */
-    public func copy() -> Self {
+    open func copy() -> Self {
         let copy = type(of: self).init()
         copy.refraction = refraction
         copy.solarRadius = solarRadius
@@ -512,7 +512,7 @@ public class AstronomicalCalculator {
     }
 
     /** Equal if the settings are equal (KosherJava's `equals`). */
-    public func equals(_ other: AstronomicalCalculator) -> Bool {
+    open func equals(_ other: AstronomicalCalculator) -> Bool {
         return type(of: self) == type(of: other) && earthRadius == other.earthRadius && refraction == other.refraction
             && solarRadius == other.solarRadius && useApparentSolarRadius == other.useApparentSolarRadius
     }

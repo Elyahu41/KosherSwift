@@ -42,7 +42,7 @@ import Foundation
  *
  * @author &copy; Eliyahu Hershfeld 2004 - 2026
  */
-public class AstronomicalCalendar {
+open class AstronomicalCalendar {
 
     /**
      * 90&deg; below the vertical. Used as a basis for most calculations since the location of the sun is 90&deg; below
@@ -110,7 +110,7 @@ public class AstronomicalCalendar {
      *         `nil` will be returned. See detailed explanation on top of the page.
      * @see getSeaLevelSunrise()
      */
-    public func getSunrise() -> Date? {
+    open func getSunrise() -> Date? {
         let sunrise = getUTCSunrise(zenith: AstronomicalCalendar.GEOMETRIC_ZENITH)
         if sunrise.isNaN {
             return nil
@@ -131,7 +131,7 @@ public class AstronomicalCalendar {
      * @see getUTCSeaLevelSunrise(zenith:)
      * @see getSeaLevelSunset()
      */
-    public func getSeaLevelSunrise() -> Date? {
+    open func getSeaLevelSunrise() -> Date? {
         let sunrise = getUTCSeaLevelSunrise(zenith: AstronomicalCalendar.GEOMETRIC_ZENITH)
         if sunrise.isNaN {
             return nil
@@ -146,7 +146,7 @@ public class AstronomicalCalendar {
      * @return The `Date` of the beginning of civil twilight using a zenith of 96&deg;. If the calculation can't be
      *         computed, `nil` will be returned. See detailed explanation on top of the page.
      */
-    public func getBeginCivilTwilight() -> Date? {
+    open func getBeginCivilTwilight() -> Date? {
         return getSunriseOffsetByDegrees(offsetZenith: AstronomicalCalendar.CIVIL_ZENITH)
     }
 
@@ -157,7 +157,7 @@ public class AstronomicalCalendar {
      * @return The `Date` of the beginning of nautical twilight using a zenith of 102&deg;. If the calculation can't be
      *         computed `nil` will be returned. See detailed explanation on top of the page.
      */
-    public func getBeginNauticalTwilight() -> Date? {
+    open func getBeginNauticalTwilight() -> Date? {
         return getSunriseOffsetByDegrees(offsetZenith: AstronomicalCalendar.NAUTICAL_ZENITH)
     }
 
@@ -168,7 +168,7 @@ public class AstronomicalCalendar {
      * @return The `Date` of the beginning of astronomical twilight using a zenith of 108&deg;. If the calculation can't be
      *         computed, `nil` will be returned. See detailed explanation on top of the page.
      */
-    public func getBeginAstronomicalTwilight() -> Date? {
+    open func getBeginAstronomicalTwilight() -> Date? {
         return getSunriseOffsetByDegrees(offsetZenith: AstronomicalCalendar.ASTRONOMICAL_ZENITH)
     }
 
@@ -187,7 +187,7 @@ public class AstronomicalCalendar {
      *         `nil` will be returned. See detailed explanation on top of the page.
      * @see getSeaLevelSunset()
      */
-    public func getSunset() -> Date? {
+    open func getSunset() -> Date? {
         let sunset = getUTCSunset(zenith: AstronomicalCalendar.GEOMETRIC_ZENITH)
         if sunset.isNaN {
             return nil
@@ -207,7 +207,7 @@ public class AstronomicalCalendar {
      * @see getSunset()
      * @see getUTCSeaLevelSunset(zenith:)
      */
-    public func getSeaLevelSunset() -> Date? {
+    open func getSeaLevelSunset() -> Date? {
         let sunset = getUTCSeaLevelSunset(zenith: AstronomicalCalendar.GEOMETRIC_ZENITH)
         if sunset.isNaN {
             return nil
@@ -222,7 +222,7 @@ public class AstronomicalCalendar {
      * @return The `Date` of the end of civil twilight using a zenith of 96&deg;. If the calculation can't be computed,
      *         `nil` will be returned. See detailed explanation on top of the page.
      */
-    public func getEndCivilTwilight() -> Date? {
+    open func getEndCivilTwilight() -> Date? {
         return getSunsetOffsetByDegrees(offsetZenith: AstronomicalCalendar.CIVIL_ZENITH)
     }
 
@@ -232,7 +232,7 @@ public class AstronomicalCalendar {
      * @return The `Date` of the end of nautical twilight using a zenith of 102&deg;. If the calculation can't be
      *         computed, `nil` will be returned. See detailed explanation on top of the page.
      */
-    public func getEndNauticalTwilight() -> Date? {
+    open func getEndNauticalTwilight() -> Date? {
         return getSunsetOffsetByDegrees(offsetZenith: AstronomicalCalendar.NAUTICAL_ZENITH)
     }
 
@@ -242,7 +242,7 @@ public class AstronomicalCalendar {
      * @return the `Date` of the end of astronomical twilight using a zenith of 108&deg;. If the calculation can't be
      *         computed, `nil` will be returned. See detailed explanation on top of the page.
      */
-    public func getEndAstronomicalTwilight() -> Date? {
+    open func getEndAstronomicalTwilight() -> Date? {
         return getSunsetOffsetByDegrees(offsetZenith: AstronomicalCalendar.ASTRONOMICAL_ZENITH)
     }
 
@@ -276,7 +276,7 @@ public class AstronomicalCalendar {
      *         in the Arctic Circle where there is at least one day a year where the sun does not rise, and one where it
      *         does not set, a `nil` will be returned. See detailed explanation on top of the page.
      */
-    public func getSunriseOffsetByDegrees(offsetZenith: Double) -> Date? {
+    open func getSunriseOffsetByDegrees(offsetZenith: Double) -> Date? {
         let dawn = getUTCSunrise(zenith: offsetZenith)
         return dawn.isNaN ? nil : getDateFromTime(time: dawn, solarEvent: .sunrise)
     }
@@ -293,7 +293,7 @@ public class AstronomicalCalendar {
      *         the Arctic Circle where there is at least one day a year where the sun does not rise, and one where it does
      *         not set, a `nil` will be returned. See detailed explanation on top of the page.
      */
-    public func getSunsetOffsetByDegrees(offsetZenith: Double) -> Date? {
+    open func getSunsetOffsetByDegrees(offsetZenith: Double) -> Date? {
         let sunset = getUTCSunset(zenith: offsetZenith)
         return sunset.isNaN ? nil : getDateFromTime(time: sunset, solarEvent: .sunset)
     }
@@ -329,7 +329,7 @@ public class AstronomicalCalendar {
      *         Arctic Circle where there is at least one day a year where the sun does not rise, and one where it does not
      *         set, `Double.nan` will be returned. See detailed explanation on top of the page.
      */
-    public func getUTCSunrise(zenith: Double) -> Double {
+    open func getUTCSunrise(zenith: Double) -> Double {
         return getAstronomicalCalculator().getCachedUTCSunrise(localDate: getAdjustedLocalDate(), geoLocation: getGeoLocation(),
                                                                zenith: zenith, adjustForElevation: true)
     }
@@ -346,7 +346,7 @@ public class AstronomicalCalendar {
      * @see getUTCSunrise(zenith:)
      * @see getUTCSeaLevelSunset(zenith:)
      */
-    public func getUTCSeaLevelSunrise(zenith: Double) -> Double {
+    open func getUTCSeaLevelSunrise(zenith: Double) -> Double {
         return getAstronomicalCalculator().getCachedUTCSunrise(localDate: getAdjustedLocalDate(), geoLocation: getGeoLocation(),
                                                                zenith: zenith, adjustForElevation: false)
     }
@@ -360,7 +360,7 @@ public class AstronomicalCalendar {
      *         will be returned. See detailed explanation on top of the page.
      * @see getUTCSeaLevelSunset(zenith:)
      */
-    public func getUTCSunset(zenith: Double) -> Double {
+    open func getUTCSunset(zenith: Double) -> Double {
         return getAstronomicalCalculator().getCachedUTCSunset(localDate: getAdjustedLocalDate(), geoLocation: getGeoLocation(),
                                                               zenith: zenith, adjustForElevation: true)
     }
@@ -377,7 +377,7 @@ public class AstronomicalCalendar {
      * @see getUTCSunset(zenith:)
      * @see getUTCSeaLevelSunrise(zenith:)
      */
-    public func getUTCSeaLevelSunset(zenith: Double) -> Double {
+    open func getUTCSeaLevelSunset(zenith: Double) -> Double {
         return getAstronomicalCalculator().getCachedUTCSunset(localDate: getAdjustedLocalDate(), geoLocation: getGeoLocation(),
                                                               zenith: zenith, adjustForElevation: false)
     }
@@ -394,7 +394,7 @@ public class AstronomicalCalendar {
      * @return the length of a temporal hour in seconds. If the calculation can't be computed, `nil` will be returned. See
      *         detailed explanation on top of the page.
      */
-    public func getTemporalHour() -> TimeInterval? {
+    open func getTemporalHour() -> TimeInterval? {
         return getTemporalHour(startOfDay: getSeaLevelSunrise(), endOfDay: getSeaLevelSunset())
     }
 
@@ -409,7 +409,7 @@ public class AstronomicalCalendar {
      *         See detailed explanation on top of the page.
      * @see getTemporalHour()
      */
-    public func getTemporalHour(startOfDay: Date?, endOfDay: Date?) -> TimeInterval? {
+    open func getTemporalHour(startOfDay: Date?, endOfDay: Date?) -> TimeInterval? {
         guard let startOfDay = startOfDay, let endOfDay = endOfDay else {
             return nil
         }
@@ -436,7 +436,7 @@ public class AstronomicalCalendar {
      * @see NOAACalculator/getUTCNoon(localDate:geoLocation:)
      * @see SunTimesCalculator/getUTCNoon(localDate:geoLocation:)
      */
-    public func getSunTransit() -> Date? {
+    open func getSunTransit() -> Date? {
         let noon = getAstronomicalCalculator().getCachedUTCNoon(localDate: getAdjustedLocalDate(), geoLocation: getGeoLocation())
         return getDateFromTime(time: noon, solarEvent: .noon)
     }
@@ -462,7 +462,7 @@ public class AstronomicalCalendar {
      * @see NOAACalculator/getUTCMidnight(localDate:geoLocation:)
      * @see SunTimesCalculator/getUTCMidnight(localDate:geoLocation:)
      */
-    public func getSolarMidnight() -> Date? {
+    open func getSolarMidnight() -> Date? {
         let midnight = getAstronomicalCalculator().getCachedUTCMidnight(localDate: getAdjustedLocalDate(), geoLocation: getGeoLocation())
         return getDateFromTime(time: midnight, solarEvent: .midnight)
     }
@@ -483,7 +483,7 @@ public class AstronomicalCalendar {
      *         where there is at least one day a year where the sun does not rise, and one where it does not set, `nil`
      *         will be returned. See detailed explanation on top of the page.
      */
-    public func getSunTransit(startOfDay: Date?, endOfDay: Date?) -> Date? {
+    open func getSunTransit(startOfDay: Date?, endOfDay: Date?) -> Date? {
         guard let temporalHour = getTemporalHour(startOfDay: startOfDay, endOfDay: endOfDay) else {
             return nil
         }
@@ -515,7 +515,7 @@ public class AstronomicalCalendar {
      *         tropics when the sun's declination is greater than the latitude.
      * @see AstronomicalCalculator/getTimeAtAzimuth(localDate:geoLocation:azimuth:)
      */
-    public func getTimeAtAzimuth90Or270(azimuth: Double) -> Date? {
+    open func getTimeAtAzimuth90Or270(azimuth: Double) -> Date? {
         let rawAzimuth = getAstronomicalCalculator().getTimeAtAzimuth(localDate: getAdjustedLocalDate(), geoLocation: getGeoLocation(),
                                                                        azimuth: azimuth)
         return getDateFromTime(time: rawAzimuth, solarEvent: azimuth == 90 ? .sunrise : .sunset)
@@ -529,7 +529,7 @@ public class AstronomicalCalendar {
      * @param solarEvent the type of `SolarEvent`, used to resolve the day of the UTC time.
      * @return The `Date` object representation of the time double, or `nil` if the time is NaN.
      */
-    public func getDateFromTime(time: Double, solarEvent: SolarEvent) -> Date? {
+    open func getDateFromTime(time: Double, solarEvent: SolarEvent) -> Date? {
         if time.isNaN {
             return nil
         }
@@ -590,7 +590,7 @@ public class AstronomicalCalendar {
      *         returned.
      * @see getSunsetSolarDipFromOffset(minutes:)
      */
-    public func getSunriseSolarDipFromOffset(minutes: Double) -> Double {
+    open func getSunriseSolarDipFromOffset(minutes: Double) -> Double {
         if minutes == 0.0 {
             return 0.0
         }
@@ -636,7 +636,7 @@ public class AstronomicalCalendar {
      *         calculation can't be computed (no sunset occurs on this day) `Double.nan` will be returned.
      * @see getSunriseSolarDipFromOffset(minutes:)
      */
-    public func getSunsetSolarDipFromOffset(minutes: Double) -> Double {
+    open func getSunsetSolarDipFromOffset(minutes: Double) -> Double {
         if minutes == 0.0 {
             return 0.0
         }
@@ -685,7 +685,7 @@ public class AstronomicalCalendar {
      *         return 11:56:50 AM.
      * @see GeoLocation/getLocalMeanTimeOffset(date:)
      */
-    public func getLocalMeanTime(hours: Double) -> Date? {
+    open func getLocalMeanTime(hours: Double) -> Date? {
         guard hours >= 0 && hours < 24 else {
             KosherSwiftWarnings.report("The hours \(hours) must be at least 0 and less than 24; returning nil")
             return nil
@@ -703,7 +703,7 @@ public class AstronomicalCalendar {
      * @see GeoLocation/getAntimeridianAdjustment(date:)
      * @return the adjusted ``LocalDate``
      */
-    public func getAdjustedLocalDate() -> LocalDate {
+    open func getAdjustedLocalDate() -> LocalDate {
         let offset = getGeoLocation().getAntimeridianAdjustment(date: getMidnightLastNight())
         return offset == 0 ? localDate : localDate.plusDays(offset)
     }
@@ -712,7 +712,7 @@ public class AstronomicalCalendar {
      * Used by Molad based <em>zmanim</em> to determine if <em>zmanim</em> occur during the current day.
      * @return midnight at the start of the current day in the location's time zone
      */
-    public func getMidnightLastNight() -> Date {
+    open func getMidnightLastNight() -> Date {
         return localDate.atStartOfDay(timeZone: getGeoLocation().getTimeZone())
     }
 
@@ -720,7 +720,7 @@ public class AstronomicalCalendar {
      * Used by Molad based <em>zmanim</em> to determine if <em>zmanim</em> occur during the current day.
      * @return midnight at the end of the current day (the start of the next day) in the location's time zone
      */
-    public func getMidnightTonight() -> Date {
+    open func getMidnightTonight() -> Date {
         return localDate.plusDays(1).atStartOfDay(timeZone: getGeoLocation().getTimeZone())
     }
 
@@ -731,7 +731,7 @@ public class AstronomicalCalendar {
      *         ``ZmanimFormatter/toXML(astronomicalCalendar:)`` method.
      * @see ZmanimFormatter/toXML(astronomicalCalendar:)
      */
-    public func toString() -> String {
+    open func toString() -> String {
         return ZmanimFormatter.toXML(astronomicalCalendar: self)
     }
 
@@ -742,7 +742,7 @@ public class AstronomicalCalendar {
      *         ``ZmanimFormatter/toJSON(astronomicalCalendar:)`` method.
      * @see ZmanimFormatter/toJSON(astronomicalCalendar:)
      */
-    public func toJSON() -> String {
+    open func toJSON() -> String {
         return ZmanimFormatter.toJSON(astronomicalCalendar: self)
     }
 
@@ -769,7 +769,7 @@ public class AstronomicalCalendar {
     }
 
     /// True if the other calendar is the same class with the same date, location and calculator.
-    public func equals(_ other: AstronomicalCalendar) -> Bool {
+    open func equals(_ other: AstronomicalCalendar) -> Bool {
         if self === other {
             return true
         }
@@ -785,7 +785,7 @@ public class AstronomicalCalendar {
      *
      * @return Returns the geoLocation.
      */
-    public func getGeoLocation() -> GeoLocation {
+    open func getGeoLocation() -> GeoLocation {
         return geoLocation
     }
 
@@ -795,7 +795,7 @@ public class AstronomicalCalendar {
      *
      * @param geoLocation The geoLocation to set.
      */
-    public func setGeoLocation(geoLocation: GeoLocation) {
+    open func setGeoLocation(geoLocation: GeoLocation) {
         self.geoLocation = geoLocation
     }
 
@@ -805,7 +805,7 @@ public class AstronomicalCalendar {
      * @return Returns the astronomicalCalculator.
      * @see setAstronomicalCalculator(astronomicalCalculator:)
      */
-    public func getAstronomicalCalculator() -> AstronomicalCalculator {
+    open func getAstronomicalCalculator() -> AstronomicalCalculator {
         return astronomicalCalculator
     }
 
@@ -817,7 +817,7 @@ public class AstronomicalCalendar {
      *
      * @param astronomicalCalculator The astronomicalCalculator to set.
      */
-    public func setAstronomicalCalculator(astronomicalCalculator: AstronomicalCalculator) {
+    open func setAstronomicalCalculator(astronomicalCalculator: AstronomicalCalculator) {
         self.astronomicalCalculator = astronomicalCalculator
     }
 
@@ -826,7 +826,7 @@ public class AstronomicalCalendar {
      *
      * @return the date
      */
-    public func getLocalDate() -> LocalDate {
+    open func getLocalDate() -> LocalDate {
         return localDate
     }
 
@@ -835,7 +835,7 @@ public class AstronomicalCalendar {
      *
      * @param localDate the date to set
      */
-    public func setLocalDate(localDate: LocalDate) {
+    open func setLocalDate(localDate: LocalDate) {
         self.localDate = localDate
     }
 
@@ -845,7 +845,7 @@ public class AstronomicalCalendar {
      *
      * @return a copy of the calendar
      */
-    public func copy() -> Self {
+    open func copy() -> Self {
         let copy = type(of: self).init(geoLocation: geoLocation.copy())
         copyState(to: copy)
         return copy

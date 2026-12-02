@@ -20,10 +20,10 @@ import Foundation
  *
  * @author &copy; Eliyahu Hershfeld 2011 - 2023
  */
-public class NOAACalculator: AstronomicalCalculator {
+open class NOAACalculator: AstronomicalCalculator {
 
     /** NOAA results are cached; see `AstronomicalCalculator.isResultCacheable()`. */
-    public override func isResultCacheable() -> Bool {
+    open override func isResultCacheable() -> Bool {
         return true
     }
 
@@ -44,17 +44,17 @@ public class NOAACalculator: AstronomicalCalculator {
     }
 
     /** @see AstronomicalCalculator.getCalculatorName() */
-    public override func getCalculatorName() -> String {
+    open override func getCalculatorName() -> String {
         return "US National Oceanic and Atmospheric Administration Algorithm" // Implementation of the Jean Meeus algorithm
     }
 
     /** @see AstronomicalCalculator.getUTCSunrise(localDate:geoLocation:zenith:adjustForElevation:) */
-    public override func getUTCSunrise(localDate: LocalDate, geoLocation: GeoLocation, zenith: Double, adjustForElevation: Bool) -> Double {
+    open override func getUTCSunrise(localDate: LocalDate, geoLocation: GeoLocation, zenith: Double, adjustForElevation: Bool) -> Double {
         return getUTCSunRiseSet(localDate, geoLocation, zenith, adjustForElevation, .sunrise)
     }
 
     /** @see AstronomicalCalculator.getUTCSunset(localDate:geoLocation:zenith:adjustForElevation:) */
-    public override func getUTCSunset(localDate: LocalDate, geoLocation: GeoLocation, zenith: Double, adjustForElevation: Bool) -> Double {
+    open override func getUTCSunset(localDate: LocalDate, geoLocation: GeoLocation, zenith: Double, adjustForElevation: Bool) -> Double {
         return getUTCSunRiseSet(localDate, geoLocation, zenith, adjustForElevation, .sunset)
     }
 
@@ -200,7 +200,7 @@ public class NOAACalculator: AstronomicalCalculator {
      * Return the <a href="https://en.wikipedia.org/wiki/Celestial_coordinate_system">Solar Elevation</a> in degrees,
      * corrected for atmospheric refraction, for the horizontal coordinate system at the given location at the given time.
      */
-    public override func getSolarElevation(date: Date, geoLocation: GeoLocation) -> Double {
+    open override func getSolarElevation(date: Date, geoLocation: GeoLocation) -> Double {
         return getSolarElevationAzimuth(date, geoLocation, false)
     }
 
@@ -208,7 +208,7 @@ public class NOAACalculator: AstronomicalCalculator {
      * Return the <a href="https://en.wikipedia.org/wiki/Celestial_coordinate_system">Solar Azimuth</a> in degrees for the
      * horizontal coordinate system at the given location at the given time, measured clockwise from North (0°).
      */
-    public override func getSolarAzimuth(date: Date, geoLocation: GeoLocation) -> Double {
+    open override func getSolarAzimuth(date: Date, geoLocation: GeoLocation) -> Double {
         return getSolarElevationAzimuth(date, geoLocation, true)
     }
 
@@ -263,7 +263,7 @@ public class NOAACalculator: AstronomicalCalculator {
      * of <a href="https://en.wikipedia.org/wiki/Noon#Solar_noon">solar noon</a> for the given day at the given location
      * on earth. This implementation returns true solar noon as opposed to the time halfway between sunrise and sunset.
      */
-    public override func getUTCNoon(localDate: LocalDate, geoLocation: GeoLocation) -> Double {
+    open override func getUTCNoon(localDate: LocalDate, geoLocation: GeoLocation) -> Double {
         var noon = NOAACalculator.getSolarNoonMidnightUTC(NOAACalculator.getJulianDay(localDate), -geoLocation.getLongitude(), .noon)
         noon = noon / 60
         return JavaMath.rem(JavaMath.rem(noon, 24) + 24, 24) // ensure that the time is >= 0 and < 24
@@ -273,7 +273,7 @@ public class NOAACalculator: AstronomicalCalculator {
      * Return the UTC of <a href="https://en.wikipedia.org/wiki/Midnight">solar midnight</a> (the time the sun is at its
      * lowest point) following the given day at the given location.
      */
-    public override func getUTCMidnight(localDate: LocalDate, geoLocation: GeoLocation) -> Double {
+    open override func getUTCMidnight(localDate: LocalDate, geoLocation: GeoLocation) -> Double {
         var midnight = NOAACalculator.getSolarNoonMidnightUTC(NOAACalculator.getJulianDay(localDate), -geoLocation.getLongitude(), .midnight)
         midnight = midnight / 60
         return JavaMath.rem(JavaMath.rem(midnight, 24) + 24, 24) // ensure that the time is >= 0 and < 24
@@ -346,7 +346,7 @@ public class NOAACalculator: AstronomicalCalculator {
      * `azimuth` must be 90 or 270; other values return NaN and report a ``KosherSwiftWarnings`` warning (KosherJava throws an
      * IllegalArgumentException).
      */
-    public override func getTimeAtAzimuth(localDate: LocalDate, geoLocation: GeoLocation, azimuth targetAzimuth: Double) -> Double {
+    open override func getTimeAtAzimuth(localDate: LocalDate, geoLocation: GeoLocation, azimuth targetAzimuth: Double) -> Double {
         if targetAzimuth != 90.0 && targetAzimuth != 270.0 {
             KosherSwiftWarnings.report("The azimuth \(targetAzimuth) must be 90 or 270, the only azimuths supported; returning NaN")
             return Double.nan
