@@ -57,10 +57,10 @@ import Foundation
  *
  * @author © Eliyahu Hershfeld 2026; NREL SPA (Reda and Andreas) port
  */
-public class SPACalculator: AstronomicalCalculator {
+open class SPACalculator: AstronomicalCalculator {
 
     /** This calculator's results depend only on the arguments and on settings whose setters clear the cache. */
-    public override func isResultCacheable() -> Bool {
+    open override func isResultCacheable() -> Bool {
         return true
     }
 
@@ -141,7 +141,7 @@ public class SPACalculator: AstronomicalCalculator {
     }
 
     /** @see AstronomicalCalculator/getCalculatorName() */
-    public override func getCalculatorName() -> String {
+    open override func getCalculatorName() -> String {
         return "NREL Solar Position Algorithm"
     }
 
@@ -150,7 +150,7 @@ public class SPACalculator: AstronomicalCalculator {
      * @param applyDeltaT `true` (default) to apply ΔT, `false` to omit it (UT = TT).
      * @see isApplyDeltaT()
      */
-    public func setApplyDeltaT(applyDeltaT: Bool) {
+    open func setApplyDeltaT(applyDeltaT: Bool) {
         self.applyDeltaT = applyDeltaT
         clearResultCache()
     }
@@ -160,7 +160,7 @@ public class SPACalculator: AstronomicalCalculator {
      * @return whether the ΔT correction is being applied.
      * @see setApplyDeltaT(applyDeltaT:)
      */
-    public func isApplyDeltaT() -> Bool {
+    open func isApplyDeltaT() -> Bool {
         return applyDeltaT
     }
 
@@ -169,7 +169,7 @@ public class SPACalculator: AstronomicalCalculator {
      * `nil` to revert to the date-based estimate.
      * @param deltaTSeconds ΔT in seconds, or `nil` to estimate.
      */
-    public func setDeltaTOverride(deltaTSeconds: Double?) {
+    open func setDeltaTOverride(deltaTSeconds: Double?) {
         self.deltaTOverride = deltaTSeconds
         clearResultCache()
     }
@@ -180,7 +180,7 @@ public class SPACalculator: AstronomicalCalculator {
      * @return the explicit ΔT override in seconds, or `nil` if it is being estimated from the date.
      * @see setDeltaTOverride(deltaTSeconds:)
      */
-    public func getDeltaTOverride() -> Double? {
+    open func getDeltaTOverride() -> Double? {
         return deltaTOverride
     }
 
@@ -191,7 +191,7 @@ public class SPACalculator: AstronomicalCalculator {
      * ``AstronomicalCalculator/getRefraction()``. See the class documentation.
      * @param pressureMillibars the pressure in millibars (hPa).
      */
-    public func setPressure(pressureMillibars: Double) {
+    open func setPressure(pressureMillibars: Double) {
         self.pressure = pressureMillibars
         clearResultCache()
     }
@@ -200,7 +200,7 @@ public class SPACalculator: AstronomicalCalculator {
      * Return the pressure in millibars used by the refraction model.
      * @return the pressure in millibars used by the refraction model.
      */
-    public func getPressure() -> Double {
+    open func getPressure() -> Double {
         return pressure
     }
 
@@ -211,7 +211,7 @@ public class SPACalculator: AstronomicalCalculator {
      * ``AstronomicalCalculator/getRefraction()``. See the class documentation.
      * @param temperatureCelsius the temperature in degrees Celsius.
      */
-    public func setTemperature(temperatureCelsius: Double) {
+    open func setTemperature(temperatureCelsius: Double) {
         self.temperature = temperatureCelsius
         clearResultCache()
     }
@@ -220,17 +220,17 @@ public class SPACalculator: AstronomicalCalculator {
      * Returns the temperature in °C used by the refraction model.
      * @return the temperature in °C used by the refraction model.
      */
-    public func getTemperature() -> Double {
+    open func getTemperature() -> Double {
         return temperature
     }
 
     /** @see AstronomicalCalculator/getUTCSunrise(localDate:geoLocation:zenith:adjustForElevation:) */
-    public override func getUTCSunrise(localDate: LocalDate, geoLocation: GeoLocation, zenith: Double, adjustForElevation: Bool) -> Double {
+    open override func getUTCSunrise(localDate: LocalDate, geoLocation: GeoLocation, zenith: Double, adjustForElevation: Bool) -> Double {
         return getUTCSunRiseSet(localDate, geoLocation, zenith, adjustForElevation, .sunrise)
     }
 
     /** @see AstronomicalCalculator/getUTCSunset(localDate:geoLocation:zenith:adjustForElevation:) */
-    public override func getUTCSunset(localDate: LocalDate, geoLocation: GeoLocation, zenith: Double, adjustForElevation: Bool) -> Double {
+    open override func getUTCSunset(localDate: LocalDate, geoLocation: GeoLocation, zenith: Double, adjustForElevation: Bool) -> Double {
         return getUTCSunRiseSet(localDate, geoLocation, zenith, adjustForElevation, .sunset)
     }
 
@@ -574,13 +574,13 @@ public class SPACalculator: AstronomicalCalculator {
     }
 
     /** @see AstronomicalCalculator/getUTCNoon(localDate:geoLocation:) */
-    public override func getUTCNoon(localDate: LocalDate, geoLocation: GeoLocation) -> Double {
+    open override func getUTCNoon(localDate: LocalDate, geoLocation: GeoLocation) -> Double {
         let noon = solveNoonMidnight(SPACalculator.getJulianDay(localDate), -geoLocation.getLongitude(), .noon) / 60
         return JavaMath.rem(JavaMath.rem(noon, 24) + 24, 24)
     }
 
     /** @see AstronomicalCalculator/getUTCMidnight(localDate:geoLocation:) */
-    public override func getUTCMidnight(localDate: LocalDate, geoLocation: GeoLocation) -> Double {
+    open override func getUTCMidnight(localDate: LocalDate, geoLocation: GeoLocation) -> Double {
         let midnight = solveNoonMidnight(SPACalculator.getJulianDay(localDate), -geoLocation.getLongitude(), .midnight) / 60
         return JavaMath.rem(JavaMath.rem(midnight, 24) + 24, 24)
     }
@@ -611,7 +611,7 @@ public class SPACalculator: AstronomicalCalculator {
      * `azimuth` must be 90 or 270; other values return NaN and report a ``KosherSwiftWarnings`` warning (KosherJava throws an
      * IllegalArgumentException).
      */
-    public override func getTimeAtAzimuth(localDate: LocalDate, geoLocation: GeoLocation, azimuth targetAzimuth: Double) -> Double {
+    open override func getTimeAtAzimuth(localDate: LocalDate, geoLocation: GeoLocation, azimuth targetAzimuth: Double) -> Double {
         if targetAzimuth != 90.0 && targetAzimuth != 270.0 {
             KosherSwiftWarnings.report("The azimuth \(targetAzimuth) must be 90 or 270, the only azimuths supported; returning NaN")
             return Double.nan
@@ -637,14 +637,14 @@ public class SPACalculator: AstronomicalCalculator {
      * Return the observed (refraction-corrected) topocentric solar elevation in degrees at the given time and location. The
      * observer's elevation feeds the parallax term.
      */
-    public override func getSolarElevation(date: Date, geoLocation: GeoLocation) -> Double {
+    open override func getSolarElevation(date: Date, geoLocation: GeoLocation) -> Double {
         let jd = SPACalculator.julianDayFromDate(date)
         let topo = topocentric(jd, geoLocation.getLatitude(), geoLocation.getLongitude(), geoLocation.getElevation(), false)
         return topo[1] // observed (refraction-corrected) topocentric elevation
     }
 
     /** Return the topocentric solar azimuth in degrees, eastward from north, at the given time and location. */
-    public override func getSolarAzimuth(date: Date, geoLocation: GeoLocation) -> Double {
+    open override func getSolarAzimuth(date: Date, geoLocation: GeoLocation) -> Double {
         let jd = SPACalculator.julianDayFromDate(date)
         let topo = topocentric(jd, geoLocation.getLatitude(), geoLocation.getLongitude(), geoLocation.getElevation(), false)
         return topo[2] // topocentric azimuth, eastward from north
@@ -917,7 +917,7 @@ public class SPACalculator: AstronomicalCalculator {
     }
 
     /** Equal if the calculator settings, including ΔT, pressure and temperature, are equal. */
-    public override func equals(_ other: AstronomicalCalculator) -> Bool {
+    open override func equals(_ other: AstronomicalCalculator) -> Bool {
         guard super.equals(other), let other = other as? SPACalculator else {
             return false
         }
@@ -925,7 +925,7 @@ public class SPACalculator: AstronomicalCalculator {
             && pressure == other.pressure && temperature == other.temperature
     }
 
-    override func copyState(to copy: AstronomicalCalculator) {
+    override open func copyState(to copy: AstronomicalCalculator) {
         super.copyState(to: copy)
         if let copy = copy as? SPACalculator {
             copy.applyDeltaT = applyDeltaT

@@ -50,7 +50,7 @@ import Foundation
  *
  * @author © Eliyahu Hershfeld 2004 - 2026
  */
-public class ZmanimCalendar: AstronomicalCalendar {
+open class ZmanimCalendar: AstronomicalCalendar {
 
     /**
      * Is elevation factored in for some <em>zmanim</em> (see ``isUseElevation()`` for additional information).
@@ -78,7 +78,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      *
      * @see setUseElevation(boolean)
      */
-    public func isUseElevation() -> Bool {
+    open func isUseElevation() -> Bool {
         return useElevation
     }
 
@@ -89,7 +89,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      *
      * @param useElevation set to true to use elevation in <em>zmanim</em> calculations
      */
-    public func setUseElevation(useElevation: Bool) {
+    open func setUseElevation(useElevation: Bool) {
         self.useElevation = useElevation
     }
 
@@ -128,7 +128,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      * @see getChatzosHayomAsHalfDay()
      * @see isUseAstronomicalChatzosForOtherZmanim()
      */
-    public func isUseAstronomicalChatzos() -> Bool {
+    open func isUseAstronomicalChatzos() -> Bool {
         return useAstronomicalChatzos
     }
 
@@ -142,7 +142,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      * @see getChatzosHayomAsHalfDay()
      * @see setUseAstronomicalChatzosForOtherZmanim(boolean)
      */
-    public func setUseAstronomicalChatzos(useAstronomicalChatzos: Bool) {
+    open func setUseAstronomicalChatzos(useAstronomicalChatzos: Bool) {
         self.useAstronomicalChatzos = useAstronomicalChatzos
     }
 
@@ -177,7 +177,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      * @see isUseAstronomicalChatzos()
      * @see setUseAstronomicalChatzos(boolean)
      */
-    public func isUseAstronomicalChatzosForOtherZmanim() -> Bool {
+    open func isUseAstronomicalChatzosForOtherZmanim() -> Bool {
         return useAstronomicalChatzosForOtherZmanim
     }
 
@@ -186,7 +186,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      * @param useAstronomicalChatzosForOtherZmanim set to true to use astronomical in <em>chatzos</em> in <em>zmanim</em> calculations.
      * @see isUseAstronomicalChatzos()
      */
-    public func setUseAstronomicalChatzosForOtherZmanim(useAstronomicalChatzosForOtherZmanim: Bool) {
+    open func setUseAstronomicalChatzosForOtherZmanim(useAstronomicalChatzosForOtherZmanim: Bool) {
         self.useAstronomicalChatzosForOtherZmanim = useAstronomicalChatzosForOtherZmanim
     }
 
@@ -239,7 +239,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      *         ``getSunrise()`` if it is true.
      * @see getSunrise()
      */
-    public func getSunriseBasedOnElevationSetting() -> Date? {
+    open func getSunriseBasedOnElevationSetting() -> Date? {
         if isUseElevation() {
             return super.getSunrise()
         }
@@ -255,7 +255,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      *         ``getSunset()`` if it is true.
      * @see getSunset()
      */
-    public func getSunsetBasedOnElevationSetting() -> Date? {
+    open func getSunsetBasedOnElevationSetting() -> Date? {
         if isUseElevation() {
             return super.getSunset()
         }
@@ -273,7 +273,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      *         horizon for this calculation, a `nil` will be returned. See detailed explanation on top of the ``AstronomicalCalendar`` documentation.
      * ComprehensiveZmanimCalendar#getTzaisGeonim8Point5Degrees() that returns an identical time to this generic <em>tzais</em>
      */
-    public func getTzaisGeonim8Point5Degrees() -> Date? {
+    open func getTzaisGeonim8Point5Degrees() -> Date? {
         return getSunsetOffsetByDegrees(offsetZenith: ZmanimCalendar.ZENITH_8_POINT_5)
     }
 
@@ -292,7 +292,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      *         low enough below the horizon for this calculation, a `nil` will be returned. See detailed
      *         explanation on top of the ``AstronomicalCalendar`` documentation.
      */
-    public func getAlos16Point1Degrees() -> Date? {
+    open func getAlos16Point1Degrees() -> Date? {
         return getSunriseOffsetByDegrees(offsetZenith: ZmanimCalendar.ZENITH_16_POINT_1)
     }
 
@@ -308,7 +308,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      *         a `nil` will be returned. See detailed explanation on top of the ``AstronomicalCalendar``
      *         documentation.
      */
-    public func getAlos72Minutes() -> Date? {
+    open func getAlos72Minutes() -> Date? {
         return AstronomicalCalendar.getTimeOffset(time: getSunriseBasedOnElevationSetting(), offset: -72 * 60.0)
     }
 
@@ -334,7 +334,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      *         support astronomical calculations (that will never report a `nil`) a `nil` will be returned.
      *         See detailed explanation on top of the ``AstronomicalCalendar`` documentation.
      */
-    public func getChatzosHayom() -> Date? {
+    open func getChatzosHayom() -> Date? {
         if isUseAstronomicalChatzos() {
             return getSunTransit() // can be null if the calculator does not support astronomical chatzos
         } else {
@@ -372,7 +372,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      *         `nil`) a `nil` will be returned. See detailed explanation on top of the
      *         ``AstronomicalCalendar`` documentation.
      */
-    public func getChatzosHalayla() -> Date? {
+    open func getChatzosHalayla() -> Date? {
         if isUseAstronomicalChatzos() {
             return getSolarMidnight() // can be null if the calculator does not support astronomical chatzos
         } else {
@@ -419,7 +419,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      * @see getChatzosHayom()
      * @see getChatzosHalayla()
      */
-    public func getChatzos(begin: Date?, end: Date?) -> Date? {
+    open func getChatzos(begin: Date?, end: Date?) -> Date? {
         return getSunTransit(startOfDay: begin, endOfDay: end)
     }
 
@@ -451,7 +451,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      * @see getSunTransit()
      * @see isUseAstronomicalChatzos()
      */
-    public func getChatzosHayomAsHalfDay() -> Date? {
+    open func getChatzosHayomAsHalfDay() -> Date? {
         return getChatzos(begin: getSeaLevelSunrise(), end: getSeaLevelSunset())
     }
 
@@ -481,7 +481,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      *         a year where the sun does not rise, and one where it does not set, a `nil` will be returned. See
      *         detailed explanation on top of the ``AstronomicalCalendar`` documentation.
      */
-    public func getSofZmanShma(startOfDay: Date?, endOfDay: Date?, synchronous: Bool) -> Date? {
+    open func getSofZmanShma(startOfDay: Date?, endOfDay: Date?, synchronous: Bool) -> Date? {
         if isUseAstronomicalChatzosForOtherZmanim() && synchronous {
             return getHalfDayBasedZman(startOfHalfDay: startOfDay, endOfHalfDay: getChatzosHayom(), hours: 3)
         } else {
@@ -503,7 +503,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      *         detailed explanation on top of the ``AstronomicalCalendar`` documentation.
      * @see getSofZmanShma(Instant, Instant, boolean)
      */
-    public func getSofZmanShma(startOfDay: Date?, endOfDay: Date?) -> Date? {
+    open func getSofZmanShma(startOfDay: Date?, endOfDay: Date?) -> Date? {
         return getSofZmanShma(startOfDay: startOfDay, endOfDay: endOfDay, synchronous: false)
     }
 
@@ -524,7 +524,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      *         and one where it does not set, a `nil` will be returned. See the detailed explanation on top
      *         of the ``AstronomicalCalendar`` documentation.
      */
-    public func getSofZmanShmaGRA() -> Date? {
+    open func getSofZmanShmaGRA() -> Date? {
         return getSofZmanShma(startOfDay: getSunriseBasedOnElevationSetting(), endOfDay: getSunsetBasedOnElevationSetting(), synchronous: true)
     }
 
@@ -544,7 +544,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      * @see getSofZmanShmaMGA72Minutes()
      * @see getSofZmanShma(Instant, Instant, boolean)
      */
-    public func getSofZmanShmaMGA72Minutes() -> Date? {
+    open func getSofZmanShmaMGA72Minutes() -> Date? {
         return getSofZmanShma(startOfDay: getAlos72Minutes(), endOfDay: getTzais72Minutes(), synchronous: true)
     }
 
@@ -564,7 +564,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      *         ``AstronomicalCalendar`` documentation.
      * @see ComprehensiveZmanimCalendar/getTzais16Point1Degrees()
      */
-    public func getTzais72Minutes() -> Date? {
+    open func getTzais72Minutes() -> Date? {
         return AstronomicalCalendar.getTimeOffset(time: getSunsetBasedOnElevationSetting(), offset: 72 * 60.0)
     }
 
@@ -585,7 +585,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      * @see getCandleLightingOffset()
      * @see setCandleLightingOffset(candleLightingOffset:)
      */
-    public func getCandleLighting() -> Date? {
+    open func getCandleLighting() -> Date? {
         let totalNanos = JavaMath.toLong(-getCandleLightingOffset() * Double(AstronomicalCalendar.MINUTE_NANOS))
         let candleLighting = AstronomicalCalendar.getTimeOffset(time: getSeaLevelSunset(), offset: Double(totalNanos) / 1_000_000_000)
         if let candleLighting = candleLighting, let plagHamincha = getPlagHaminchaGRA(), candleLighting < plagHamincha {
@@ -619,7 +619,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      *         the sun does not rise, and one where it does not set, a `nil` will be returned. See detailed explanation
      *         on top of the ``AstronomicalCalendar`` documentation.
      */
-    public func getSofZmanTfila(startOfDay: Date?, endOfDay: Date?, synchronous: Bool) -> Date? {
+    open func getSofZmanTfila(startOfDay: Date?, endOfDay: Date?, synchronous: Bool) -> Date? {
         if isUseAstronomicalChatzosForOtherZmanim() && synchronous {
             return getHalfDayBasedZman(startOfHalfDay: startOfDay, endOfHalfDay: getChatzosHayom(), hours: 4)
         } else {
@@ -656,7 +656,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      *         a `nil` will be returned. See detailed explanation on top of the ``AstronomicalCalendar``
      *         documentation.
      */
-    public func getSofZmanBiurChametz(startOfDay: Date?, endOfDay: Date?, synchronous: Bool) -> Date? {
+    open func getSofZmanBiurChametz(startOfDay: Date?, endOfDay: Date?, synchronous: Bool) -> Date? {
         let jewishCalendar = JewishCalendar(localDate: getLocalDate())
         if jewishCalendar.getJewishMonth() == JewishCalendar.NISSAN && jewishCalendar.getJewishDayOfMonth() == 14 {
             if isUseAstronomicalChatzosForOtherZmanim() && synchronous {
@@ -697,7 +697,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      *         a `nil` will be returned. See detailed explanation on top of the ``AstronomicalCalendar``
      *         documentation.
      */
-    public func getSofZmanAchilasChametz(startOfDay: Date?, endOfDay: Date?, synchronous: Bool) -> Date? {
+    open func getSofZmanAchilasChametz(startOfDay: Date?, endOfDay: Date?, synchronous: Bool) -> Date? {
         let jewishCalendar = JewishCalendar(localDate: getLocalDate())
         if jewishCalendar.getJewishMonth() == JewishCalendar.NISSAN && jewishCalendar.getJewishDayOfMonth() == 14 {
             return getSofZmanTfila(startOfDay: startOfDay, endOfDay: endOfDay, synchronous: synchronous)
@@ -720,7 +720,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      *         detailed explanation on top of the ``AstronomicalCalendar`` documentation.
      * @see getSofZmanShma(Instant, Instant, boolean)
      */
-    public func getSofZmanTfila(startOfDay: Date?, endOfDay: Date?) -> Date? {
+    open func getSofZmanTfila(startOfDay: Date?, endOfDay: Date?) -> Date? {
         return getSofZmanTfila(startOfDay: startOfDay, endOfDay: endOfDay, synchronous: false)
     }
 
@@ -740,7 +740,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      *         does not set, a `nil` will be returned. See detailed explanation on top of the
      *         ``AstronomicalCalendar`` documentation.
      */
-    public func getSofZmanTfilaGRA() -> Date? {
+    open func getSofZmanTfilaGRA() -> Date? {
         return getSofZmanTfila(startOfDay: getSunriseBasedOnElevationSetting(), endOfDay: getSunsetBasedOnElevationSetting(), synchronous: true)
     }
 
@@ -757,7 +757,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      * @see getShaahZmanis72Minutes()
      * @see getAlos72Minutes()
      */
-    public func getSofZmanTfilaMGA72Minutes() -> Date? {
+    open func getSofZmanTfilaMGA72Minutes() -> Date? {
         return getSofZmanTfila(startOfDay: getAlos72Minutes(), endOfDay: getTzais72Minutes(), synchronous: true)
     }
 
@@ -794,7 +794,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      * @see isUseAstronomicalChatzos()
      * @see isUseAstronomicalChatzosForOtherZmanim()
      */
-    public func getMinchaGedola(startOfDay: Date?, endOfDay: Date?, synchronous: Bool) -> Date? {
+    open func getMinchaGedola(startOfDay: Date?, endOfDay: Date?, synchronous: Bool) -> Date? {
         if isUseAstronomicalChatzosForOtherZmanim() && synchronous {
             return getHalfDayBasedZman(startOfHalfDay: getChatzosHayom(), endOfHalfDay: endOfDay, hours: 0.5)
         } else {
@@ -817,7 +817,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      *         detailed explanation on top of the ``AstronomicalCalendar`` documentation.
      * @see getMinchaGedola(Instant, Instant, boolean)
      */
-    public func getMinchaGedola(startOfDay: Date?, endOfDay: Date?) -> Date? {
+    open func getMinchaGedola(startOfDay: Date?, endOfDay: Date?) -> Date? {
         return getMinchaGedola(startOfDay: startOfDay, endOfDay: endOfDay, synchronous: false)
     }
 
@@ -844,7 +844,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      *         not set, a `nil` will be returned. See detailed explanation on top of the
      *         ``AstronomicalCalendar`` documentation.
      */
-    public func getMinchaGedolaGRA() -> Date? {
+    open func getMinchaGedolaGRA() -> Date? {
         return getMinchaGedola(startOfDay: getSunriseBasedOnElevationSetting(), endOfDay: getSunsetBasedOnElevationSetting(), synchronous: true)
     }
 
@@ -875,7 +875,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      * @see ComprehensiveZmanimCalendar/getSamuchLeMinchaKetana16Point1Degrees()
      * @see ComprehensiveZmanimCalendar/getSamuchLeMinchaKetana72Minutes()
      */
-    public func getSamuchLeMinchaKetana(startOfDay: Date?, endOfDay: Date?, synchronous: Bool) -> Date? {
+    open func getSamuchLeMinchaKetana(startOfDay: Date?, endOfDay: Date?, synchronous: Bool) -> Date? {
         if isUseAstronomicalChatzosForOtherZmanim() && synchronous {
             return getHalfDayBasedZman(startOfHalfDay: getChatzosHayom(), endOfHalfDay: endOfDay, hours: 3)
         } else {
@@ -897,7 +897,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      *         be returned. See detailed explanation on top of the ``AstronomicalCalendar`` documentation.
      * @see getSamuchLeMinchaKetana(Instant, Instant, boolean)
      */
-    public func getSamuchLeMinchaKetana(startOfDay: Date?, endOfDay: Date?) -> Date? {
+    open func getSamuchLeMinchaKetana(startOfDay: Date?, endOfDay: Date?) -> Date? {
         return getSamuchLeMinchaKetana(startOfDay: startOfDay, endOfDay: endOfDay, synchronous: false)
     }
 
@@ -930,7 +930,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      *         at least one day a year where the sun does not rise, and one where it does not set, a `nil` will
      *         be returned. See detailed explanation on top of the ``AstronomicalCalendar`` documentation.
      */
-    public func getMinchaKetana(startOfDay: Date?, endOfDay: Date?, synchronous: Bool) -> Date? {
+    open func getMinchaKetana(startOfDay: Date?, endOfDay: Date?, synchronous: Bool) -> Date? {
         if isUseAstronomicalChatzosForOtherZmanim() && synchronous {
             return getHalfDayBasedZman(startOfHalfDay: getChatzosHayom(), endOfHalfDay: endOfDay, hours: 3.5)
         } else {
@@ -952,7 +952,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      *         be returned. See detailed explanation on top of the ``AstronomicalCalendar`` documentation.
      * @see getMinchaKetana(Instant, Instant, boolean)
      */
-    public func getMinchaKetana(startOfDay: Date?, endOfDay: Date?) -> Date? {
+    open func getMinchaKetana(startOfDay: Date?, endOfDay: Date?) -> Date? {
         return getMinchaKetana(startOfDay: startOfDay, endOfDay: endOfDay, synchronous: false)
     }
 
@@ -975,7 +975,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      *         not set, a `nil` will be returned. See detailed explanation on top of the
      *         ``AstronomicalCalendar`` documentation.
      */
-    public func getMinchaKetanaGRA() -> Date? {
+    open func getMinchaKetanaGRA() -> Date? {
         return getMinchaKetana(startOfDay: getSunriseBasedOnElevationSetting(), endOfDay: getSunsetBasedOnElevationSetting(), synchronous: true)
     }
 
@@ -1007,7 +1007,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      *         at least one day a year where the sun does not rise, and one where it does not set, a `nil`
      *         will be returned. See detailed explanation on top of the ``AstronomicalCalendar`` documentation.
      */
-    public func getPlagHamincha(startOfDay: Date?, endOfDay: Date?, synchronous: Bool) -> Date? {
+    open func getPlagHamincha(startOfDay: Date?, endOfDay: Date?, synchronous: Bool) -> Date? {
         if isUseAstronomicalChatzosForOtherZmanim() && synchronous {
             return getHalfDayBasedZman(startOfHalfDay: getChatzosHayom(), endOfHalfDay: endOfDay, hours: 4.75)
         } else {
@@ -1029,7 +1029,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      *         will be returned. See detailed explanation on top of the ``AstronomicalCalendar`` documentation.
      * @see getPlagHamincha(Instant, Instant, boolean)
      */
-    public func getPlagHamincha(startOfDay: Date?, endOfDay: Date?) -> Date? {
+    open func getPlagHamincha(startOfDay: Date?, endOfDay: Date?) -> Date? {
         return getPlagHamincha(startOfDay: startOfDay, endOfDay: endOfDay, synchronous: false)
     }
 
@@ -1048,7 +1048,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      *         does not set, a `nil` will be returned. See detailed explanation on top of the
      *         ``AstronomicalCalendar`` documentation.
      */
-    public func getPlagHaminchaGRA() -> Date? {
+    open func getPlagHaminchaGRA() -> Date? {
         return getPlagHamincha(startOfDay: getSunriseBasedOnElevationSetting(), endOfDay: getSunsetBasedOnElevationSetting(), synchronous: true)
     }
 
@@ -1069,7 +1069,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      * @see getSeaLevelSunset()
      * @see ComprehensiveZmanimCalendar/getShaahZmanisBaalHatanya()
      */
-    public func getShaahZmanisGRA() -> TimeInterval? {
+    open func getShaahZmanisGRA() -> TimeInterval? {
         return getTemporalHour(startOfDay: getSunriseBasedOnElevationSetting(), endOfDay: getSunsetBasedOnElevationSetting())
     }
 
@@ -1092,7 +1092,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      * @see <a href="{@docRoot}/search.html?q=ComprehensiveZmanimCalendar%20Zmanis()">ComprehensiveZmanimCalendar...Zmanis()</a>
      * based <em>zmanim</em>.
      */
-    public func getZmanisBasedOffset(hours: Double) -> Date? {
+    open func getZmanisBasedOffset(hours: Double) -> Date? {
         let shaahZmanis: TimeInterval? = getShaahZmanisGRA()
         if shaahZmanis == nil || hours == 0 {
             return nil
@@ -1121,7 +1121,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      *         where it does not set, a `nil` will be returned. See detailed explanation on top of the
      *         ``AstronomicalCalendar`` documentation.
      */
-    public func getShaahZmanis72Minutes() -> TimeInterval? {
+    open func getShaahZmanis72Minutes() -> TimeInterval? {
         return getTemporalHour(startOfDay: getAlos72Minutes(), endOfDay: getTzais72Minutes())
     }
 
@@ -1161,7 +1161,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      * @see getCandleLighting()
      * @see setCandleLightingOffset(double)
      */
-    public func getCandleLightingOffset() -> Double {
+    open func getCandleLightingOffset() -> Double {
         return candleLightingOffset
     }
 
@@ -1174,7 +1174,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      * @see getCandleLighting()
      * @see getCandleLightingOffset()
      */
-    public func setCandleLightingOffset(candleLightingOffset: Double) {
+    open func setCandleLightingOffset(candleLightingOffset: Double) {
         self.candleLightingOffset = candleLightingOffset
     }
 
@@ -1197,7 +1197,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      * @see JewishCalendar/hasCandleLighting()
      * @see JewishCalendar/setInIsrael(boolean)
      */
-    public func isAssurBemelacha(currentTime: Date, tzais: Date?, inIsrael: Bool) -> Bool? {
+    open func isAssurBemelacha(currentTime: Date, tzais: Date?, inIsrael: Bool) -> Bool? {
         let jewishCalendar = JewishCalendar(localDate: getLocalDate())
 
         jewishCalendar.setInIsrael(inIsrael: inIsrael)
@@ -1251,7 +1251,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      * @see getSunsetBaalHatanya()
      * @see ZENITH_1_POINT_583
      */
-    public func getSunriseBaalHatanya() -> Date? {
+    open func getSunriseBaalHatanya() -> Date? {
         return getSunriseOffsetByDegrees(offsetZenith: ZmanimCalendar.ZENITH_1_POINT_583)
     }
 
@@ -1277,7 +1277,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      * @see getSunriseBaalHatanya()
      * @see ZENITH_1_POINT_583
      */
-    public func getSunsetBaalHatanya() -> Date? {
+    open func getSunsetBaalHatanya() -> Date? {
         return getSunsetOffsetByDegrees(offsetZenith: ZmanimCalendar.ZENITH_1_POINT_583)
     }
 
@@ -1299,7 +1299,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      *         where it does not set, a `nil` will be  returned. See detailed explanation on top of the
      *         ``AstronomicalCalendar`` documentation.
      */
-    public func getShaahZmanisBasedZman(startOfDay: Date?, endOfDay: Date?, hours: Double) -> Date? {
+    open func getShaahZmanisBasedZman(startOfDay: Date?, endOfDay: Date?, hours: Double) -> Date? {
         let shaahZmanis: TimeInterval? = getTemporalHour(startOfDay: startOfDay, endOfDay: endOfDay)
         if shaahZmanis == nil { //defensive, should not be needed
             return nil
@@ -1325,7 +1325,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      *         for the current calendar.  If the calculation can't be computed a ``Double/MIN_VALUE`` will be returned. See detailed
      *         explanation on top of the page.
      */
-    public func getPercentOfShaahZmanisFromDegrees(degrees: Double, sunset: Bool) -> Double {
+    open func getPercentOfShaahZmanisFromDegrees(degrees: Double, sunset: Bool) -> Double {
         let seaLevelSunrise: Date? = getSeaLevelSunrise()
         let seaLevelSunset: Date? = getSeaLevelSunset()
         var twilight: Date?
@@ -1372,7 +1372,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      *         on top of the ``AstronomicalCalendar`` documentation.
      * @see ComprehensiveZmanimCalendar/getFixedLocalChatzosHayom()
      */
-    public func getHalfDayBasedZman(startOfHalfDay: Date?, endOfHalfDay: Date?, hours: Double) -> Date? {
+    open func getHalfDayBasedZman(startOfHalfDay: Date?, endOfHalfDay: Date?, hours: Double) -> Date? {
         if startOfHalfDay == nil || endOfHalfDay == nil {
             return nil
         }
@@ -1405,7 +1405,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
      * @see isUseAstronomicalChatzosForOtherZmanim()
      * @todo Consider adjusting various shaah zmanis times to use this.
      */
-    public func getHalfDayBasedShaahZmanis(startOfHalfDay: Date?, endOfHalfDay: Date?) -> TimeInterval? {
+    open func getHalfDayBasedShaahZmanis(startOfHalfDay: Date?, endOfHalfDay: Date?) -> TimeInterval? {
         if startOfHalfDay == nil || endOfHalfDay == nil {
             return nil
         }
@@ -1413,7 +1413,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
     }
 
     /// True if the other calendar is the same class with the same date, location, calculator and settings.
-    public override func equals(_ other: AstronomicalCalendar) -> Bool {
+    open override func equals(_ other: AstronomicalCalendar) -> Bool {
         guard super.equals(other), let that = other as? ZmanimCalendar else {
             return false
         }
@@ -1423,7 +1423,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
             && candleLightingOffset == that.candleLightingOffset
     }
 
-    override func copyState(to copy: AstronomicalCalendar) {
+    override open func copyState(to copy: AstronomicalCalendar) {
         super.copyState(to: copy)
         if let copy = copy as? ZmanimCalendar {
             copy.useElevation = useElevation
@@ -1433,7 +1433,7 @@ public class ZmanimCalendar: AstronomicalCalendar {
         }
     }
 
-    override func getFormattableValues() -> [(String, ZmanimFormatter.Value)] {
+    override open func getFormattableValues() -> [(String, ZmanimFormatter.Value)] {
         return super.getFormattableValues() + [
             ("getAlos16Point1Degrees", .date(getAlos16Point1Degrees())),
             ("getAlos72Minutes", .date(getAlos72Minutes())),
