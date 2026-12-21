@@ -421,7 +421,7 @@ open class AstronomicalCalendar {
      * occurs when the Sun is <a href="https://en.wikipedia.org/wiki/Transit_%28astronomy%29">transiting</a> the
      * <a href="https://en.wikipedia.org/wiki/Meridian_%28astronomy%29">celestial meridian</a>. The calculations used by
      * this class depend on the ``AstronomicalCalculator`` used. If this calendar instance is set to use the
-     * ``NOAACalculator`` (the default) it will calculate astronomical noon. If the calendar instance is to use the
+     * ``NOAACalculator`` (the default) it will calculate astronomical noon. If the calendar instance is set to use the
      * ``SunTimesCalculator``, that does not have code to calculate astronomical noon, the sun transit is calculated as
      * halfway between sea level sunrise and sea level sunset, which can be slightly off the real transit time due to
      * changes in declination (the lengthening or shortening day). See
@@ -448,7 +448,7 @@ open class AstronomicalCalendar {
      * <a href="https://en.wikipedia.org/wiki/Meridian_%28astronomy%29">celestial meridian</a>, or when the sun is at its
      * <a href="https://en.wikipedia.org/wiki/Nadir">nadir</a>. The calculations used by this class depend on the
      * ``AstronomicalCalculator`` used. If this calendar instance is set to use the ``NOAACalculator`` (the default) it
-     * will calculate astronomical midnight. If the calendar instance is to use the ``SunTimesCalculator``, that does not
+     * will calculate astronomical midnight. If the calendar instance is set to use the ``SunTimesCalculator``, that does not
      * have code to calculate astronomical noon, midnight is calculated as 12 hours after halfway between sea level sunrise
      * and sea level sunset of that day. This can be slightly off the real transit time due to changes in declination (the
      * lengthening or shortening day). See <a href="https://kosherjava.com/2020/07/02/definition-of-chatzos/">The

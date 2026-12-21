@@ -279,7 +279,7 @@ open class ZmanimCalendar: AstronomicalCalendar {
 
     /**
      * Returns <em>alos</em> (dawn) based on the time when the sun is 16.1° below the eastern ``AstronomicalCalendar/GEOMETRIC_ZENITH`` before sunrise. This is based on the calculation that the time
-     * between dawn and sunrise (and sunset to nightfall) is 72 minutes, the time that is takes to walk 4 <a href=
+     * between dawn and sunrise (and sunset to nightfall) is 72 minutes, the time that it takes to walk 4 <a href=
      * "https://en.wikipedia.org/wiki/Biblical_mile">mil</a> at 18 minutes a mil (<a href="https://en.wikipedia.org/wiki/Maimonides"
      * >Rambam</a> and others). The sun's position below the horizon 72 minutes before sunrise in Jerusalem on
      * the <a href="https://kosherjava.com/2022/01/12/equinox-vs-equilux-zmanim-calculations/">around the equinox / equilux</a> is
@@ -560,7 +560,7 @@ open class ZmanimCalendar: AstronomicalCalendar {
      *
      * @return the `Date` representing 72 minutes after sunset. If the calculation can't be
      *         computed such as in the Arctic Circle where there is at least one day a year where the sun does not rise,
-     *         and one where it does not set, a `nil` will be returned See detailed explanation on top of the
+     *         and one where it does not set, a `nil` will be returned. See detailed explanation on top of the
      *         ``AstronomicalCalendar`` documentation.
      * @see ComprehensiveZmanimCalendar/getTzais16Point1Degrees()
      */
@@ -588,10 +588,38 @@ open class ZmanimCalendar: AstronomicalCalendar {
     open func getCandleLighting() -> Date? {
         let totalNanos = JavaMath.toLong(-getCandleLightingOffset() * Double(AstronomicalCalendar.MINUTE_NANOS))
         let candleLighting = AstronomicalCalendar.getTimeOffset(time: getSeaLevelSunset(), offset: Double(totalNanos) / 1_000_000_000)
-        if let candleLighting = candleLighting, let plagHamincha = getPlagHaminchaGRA(), candleLighting < plagHamincha {
-            return plagHamincha // very short winter day: candles can't be lit before plag hamincha
+        return getPlagHaminchaGRAIfBeforePlagHaminchaGRA(zman: candleLighting)
+    }
+
+    /**
+     * Returns the time passed in, or `nil` if it is after ``getSunsetBasedOnElevationSetting()`` (sunset), as can happen
+     * on very short winter days for <em>zmanim</em> calculated from a day that extends past sunset.
+     *
+     * @param zman the time to check
+     * @return the time passed in, or `nil` if it is `nil` or after sunset
+     */
+    public func nullIfAfterSunset(zman: Date?) -> Date? {
+        let sunset: Date? = getSunsetBasedOnElevationSetting()
+        if zman != nil && sunset != nil && zman!.isAfter(sunset!) { // very short winter day
+            return nil
         }
-        return candleLighting
+        return zman
+    }
+
+    /**
+     * Returns the time passed in, or ``getPlagHaminchaGRA()`` (<em>plag hamincha</em>) if the zman occurs before <em>plag
+     * hamincha</em>, as can happen on very short winter days when a fixed offset before sunset reaches back into the morning.
+     *
+     * @param zman the time to check
+     * @return the time passed in, or `nil` if it is `nil`, or <em>plag hamincha</em> if the zman occurs before <em>plag
+     *         hamincha</em>.
+     */
+    public func getPlagHaminchaGRAIfBeforePlagHaminchaGRA(zman: Date?) -> Date? {
+        let plagHamincha: Date? = getPlagHaminchaGRA()
+        if zman != nil && plagHamincha != nil && zman!.isBefore(plagHamincha!) { // very short winter day
+            return plagHamincha
+        }
+        return zman
     }
 
     /**
@@ -747,7 +775,7 @@ open class ZmanimCalendar: AstronomicalCalendar {
     /**
      * This method returns the latest <em>zman tfila</em> (time to recite the morning prayers) that is 4 * <em>shaos zmaniyos</em> (solar hours) after ``getAlos72Minutes()``, according to the
      * <em><a href="https://en.wikipedia.org/wiki/Avraham_Gombiner">Magen Avraham (MGA)</a></em>. The day is calculated
-     * from 72 minutes before ``getSunriseBasedOnElevationSetting()`` to 72 minutes after ``getSunsetBasedOnElevationSetting()``. The use of elevation depends on the ``isUseElevation()`` setting).
+     * from 72 minutes before ``getSunriseBasedOnElevationSetting()`` to 72 minutes after ``getSunsetBasedOnElevationSetting()``. The use of elevation depends on the ``isUseElevation()`` setting.
      *
      * @return the `Date` of the latest <em>zman tfila</em>. If the calculation can't be computed such as in
      *         the Arctic Circle where there is at least one day a year where the sun does not rise, and one where it
@@ -822,7 +850,7 @@ open class ZmanimCalendar: AstronomicalCalendar {
     }
 
     /**
-     * This method returns the latest <em>mincha gedola</em>,the earliest time one can pray <em>mincha</em> that is 6.5 *
+     * This method returns the latest <em>mincha gedola</em>, the earliest time one can pray <em>mincha</em> that is 6.5 *
      * <em>shaos zmaniyos</em> (solar hours) after sunrise or
      * sea level sunrise (depending on the ``isUseElevation()`` setting), according
      * to the <a href="https://en.wikipedia.org/wiki/Vilna_Gaon">GRA</a>. <em>Mincha gedola</em> is the earliest

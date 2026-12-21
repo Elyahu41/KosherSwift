@@ -142,10 +142,6 @@ final class GoldenZmanimTests: XCTestCase {
                     // azimuth the zman needs; KosherSwift returns nil
                     expected = "null"
                 }
-                if name == "getCandleLighting" && expected == "null" {
-                    // KosherSwift returns plag hamincha when candle lighting would be before it (KosherJava returns null)
-                    expected = f[header.firstIndex(of: "getPlagHaminchaGRA")!]
-                }
                 compared += 1
                 switch actual {
                 case .date(let date):
