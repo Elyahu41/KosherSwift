@@ -551,3 +551,119 @@ class KosherSwiftTests: XCTestCase {
     //        }
     //    }
 }
+
+// Tests for the changes merged into KosherJava after 3.1.0: the start of the Jewish year from Ben Joffe's fast Hebrew date
+// algorithm (https://www.benjoffe.com/fast-hebrew-date), Purim Meshulash, and bain hashmashos of the Yereim never being before
+// plag hamincha.
+final class KosherJavaMergedChangesTests: XCTestCase {
+
+    /// The previous calculation of `getJewishCalendarElapsedDays(year:)`: the molad of Tishrei and the 4 dechiyos.
+    private static func elapsedDaysFromMolad(_ year: Int) -> Int {
+        func isLeap(_ year: Int) -> Bool { ((7 * year) + 1) % 19 < 7 }
+        let y = year - 1
+        let monthsElapsed = 235 * (y / 19) + 12 * (y % 19) + (7 * (y % 19) + 1) / 19
+        let chalakimSince = 31524 + 765433 * Int64(monthsElapsed)
+        let moladDay = Int(chalakimSince / 25920)
+        let moladParts = Int(chalakimSince - Int64(moladDay) * 25920)
+        var roshHashanaDay = moladDay
+        if moladParts >= 19440
+            || (moladDay % 7 == 2 && moladParts >= 9924 && !isLeap(year))
+            || (moladDay % 7 == 1 && moladParts >= 16789 && isLeap(year - 1)) {
+            roshHashanaDay += 1
+        }
+        if roshHashanaDay % 7 == 0 || roshHashanaDay % 7 == 3 || roshHashanaDay % 7 == 5 {
+            roshHashanaDay += 1
+        }
+        return roshHashanaDay
+    }
+
+    func testElapsedDaysMatchTheMolad() {
+        let calendar = JewishCalendar()
+        for year in 1...300_000 {
+            let expected = KosherJavaMergedChangesTests.elapsedDaysFromMolad(year)
+            let actual = calendar.getJewishCalendarElapsedDays(year: year)
+            if expected != actual {
+                XCTFail("year \(year): expected \(expected), got \(actual)")
+                return
+            }
+        }
+    }
+
+    func testPurimMeshulash() {
+        let formatter = HebrewDateFormatter()
+        let hebrew = HebrewDateFormatter()
+        hebrew.hebrewFormat = true
+        // Sunday 16 Adar after Shushan Purim on Shabbos, in regular years (5781, 5785, 5805) and 16 Adar II in a leap year (5768)
+        let dates = [LocalDate(year: 2021, month: 2, day: 28), LocalDate(year: 2025, month: 3, day: 16),
+                     LocalDate(year: 2045, month: 3, day: 5), LocalDate(year: 2008, month: 3, day: 23)]
+        for localDate in dates {
+            #if os(Linux)
+            // swift-corelibs-foundation's Hebrew calendar is a day off for the year 5806 (see GoldenHebrewCalendarTests)
+            if localDate.year == 2045 { continue }
+            #endif
+            let date = JewishCalendar(localDate: localDate)
+            XCTAssertEqual(date.getJewishDayOfMonth(), 16, "\(localDate)")
+            XCTAssertEqual(date.getYomTovIndex(), JewishCalendar.PURIM_MESHULASH, "\(localDate)")
+            XCTAssertTrue(date.isPurimMeshulash())
+            XCTAssertFalse(date.isPurim())
+            XCTAssertEqual(formatter.formatYomTov(jewishCalendar: date), "Purim Meshulash")
+            XCTAssertEqual(hebrew.formatYomTov(jewishCalendar: date), "פורים משולש")
+            date.isMukafChoma = true
+            XCTAssertTrue(date.isPurimMeshulash())
+            XCTAssertFalse(date.isPurim())
+
+            let shushanPurim = JewishCalendar(localDate: localDate.minusDays(1)) // Shushan Purim on Shabbos
+            shushanPurim.isMukafChoma = true
+            XCTAssertEqual(shushanPurim.getYomTovIndex(), JewishCalendar.SHUSHAN_PURIM)
+            XCTAssertTrue(shushanPurim.isPurim())
+            XCTAssertFalse(shushanPurim.isPurimMeshulash())
+        }
+
+        // 16 Adar II 5784 is a Tuesday
+        let notSunday = JewishCalendar(localDate: LocalDate(year: 2024, month: 3, day: 26))
+        XCTAssertEqual(notSunday.getJewishDayOfMonth(), 16)
+        XCTAssertFalse(notSunday.isPurimMeshulash())
+        XCTAssertEqual(notSunday.getYomTovIndex(), -1)
+        // Sunday 16 Adar I 5784 is not Purim Meshulash (Shushan Purim Katan was on Shabbos)
+        let adarI = JewishCalendar(localDate: LocalDate(year: 2024, month: 2, day: 25))
+        XCTAssertEqual(adarI.getJewishDayOfMonth(), 16)
+        XCTAssertEqual(adarI.getDayOfWeek(), 1)
+        XCTAssertFalse(adarI.isPurimMeshulash())
+
+        // a holiday list set before Purim Meshulash was added is formatted as no holiday instead of crashing
+        formatter.setTransliteratedHolidayList(transliteratedHolidays: Array(formatter.getTransliteratedHolidayList().prefix(36)))
+        XCTAssertEqual(formatter.formatYomTov(jewishCalendar: JewishCalendar(localDate: LocalDate(year: 2025, month: 3, day: 16))), "")
+    }
+
+    func testNoTachanunOnPurimMeshulashInAMukafChoma() {
+        let rules = TefilaRules()
+        let date = JewishCalendar(localDate: LocalDate(year: 2025, month: 3, day: 16)) // Sunday 16 Adar after Shushan Purim on Shabbos
+        XCTAssertTrue(date.isPurimMeshulash())
+
+        // not a holiday outside walled cities
+        XCTAssertTrue(rules.isTachanunRecitedShacharis(jewishCalendar: date))
+        XCTAssertTrue(rules.isTachanunRecitedMincha(jewishCalendar: date))
+
+        // part of Purim in walled cities
+        date.isMukafChoma = true
+        XCTAssertFalse(rules.isTachanunRecitedShacharis(jewishCalendar: date))
+        XCTAssertFalse(rules.isTachanunRecitedMincha(jewishCalendar: date))
+
+        // Monday 17 Adar is a regular day again
+        let monday = JewishCalendar(localDate: LocalDate(year: 2025, month: 3, day: 17))
+        monday.isMukafChoma = true
+        XCTAssertTrue(rules.isTachanunRecitedShacharis(jewishCalendar: monday))
+    }
+
+    func testBainHashmashosYereimIsNeverBeforePlagHamincha() {
+        // on a very short day near the Arctic Circle, 18 minutes before sunset is before plag hamincha (KosherJava 7f6f930)
+        let oslo = TimeZone(identifier: "Europe/Oslo")!
+        let calendar = ComprehensiveZmanimCalendar(geoLocation: GeoLocation(locationName: "Bodo area", latitude: 66.2, longitude: 14.4, timeZone: oslo))
+        calendar.setLocalDate(localDate: LocalDate(year: 2026, month: 12, day: 21))
+        let plag = calendar.getPlagHaminchaGRA()!
+        XCTAssertLessThan(calendar.getSunsetBasedOnElevationSetting()!.addingTimeInterval(-18 * 60), plag,
+                          "precondition: the test day must be short enough")
+        XCTAssertEqual(calendar.getBainHashmashosYereim18Minutes(), plag)
+        XCTAssertEqual(calendar.getCandleLighting(), plag)
+    }
+}

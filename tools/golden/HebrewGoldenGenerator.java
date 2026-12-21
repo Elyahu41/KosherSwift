@@ -19,7 +19,7 @@ public class HebrewGoldenGenerator {
 		"getCheshvanKislevKviah", "getTekufasTishreiElapsedDays", "getChalakimSinceMoladTohu", "isJewishLeapYear", "isCheshvanLong",
 		"isKislevShort", "hasCandleLighting", "isAseresYemeiTeshuva", "isAssurBemelacha", "isBeHaB", "isBirkasHachamah", "isChanukah",
 		"isCholHamoed", "isCholHamoedPesach", "isCholHamoedSuccos", "isErevRoshChodesh", "isErevYomTov", "isErevYomTovSheni",
-		"isHoshanaRabba", "isIsruChag", "isMacharChodesh", "isPesach", "isPurim", "isRoshChodesh", "isRoshHashana",
+		"isHoshanaRabba", "isIsruChag", "isMacharChodesh", "isPesach", "isPurim", "isPurimMeshulash", "isRoshChodesh", "isRoshHashana",
 		"isShabbosMevorchim", "isShavuos", "isShminiAtzeres", "isSimchasTorah", "isSuccos", "isTaanis", "isTaanisBechoros",
 		"isTishaBav", "isTomorrowShabbosOrYomTov", "isTonightMutarBemelacha", "isYomKippur", "isYomKippurKatan", "isYomTov",
 		"isYomTovAssurBemelacha", "getParshah", "getUpcomingParshah", "getSpecialShabbos", "getDafYomiBavli", "getDafYomiYerushalmi",

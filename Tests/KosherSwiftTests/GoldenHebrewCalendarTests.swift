@@ -90,6 +90,7 @@ final class GoldenHebrewCalendarTests: XCTestCase {
         "isMacharChodesh": { "\($0.isMacharChodesh())" },
         "isPesach": { "\($0.isPesach())" },
         "isPurim": { "\($0.isPurim())" },
+        "isPurimMeshulash": { "\($0.isPurimMeshulash())" },
         "isRoshChodesh": { "\($0.isRoshChodesh())" },
         "isRoshHashana": { "\($0.isRoshHashana())" },
         "isShabbosMevorchim": { "\($0.isShabbosMevorchim())" },

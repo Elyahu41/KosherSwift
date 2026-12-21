@@ -370,7 +370,7 @@ public class HebrewDateFormatter {
                                           "Chol Hamoed Succos", "Hoshana Rabbah", "Shemini Atzeres", "Simchas Torah", "Erev Chanukah", "Chanukah",
                                           "Tenth of Teves", "Tu B'Shvat", "Fast of Esther", "Purim", "Shushan Purim", "Purim Katan", "Rosh Chodesh",
                                           "Yom HaShoah", "Yom Hazikaron", "Yom Ha'atzmaut", "Yom Yerushalayim", "Lag B'Omer","Shushan Purim Katan",
-                                          "Isru Chag"];
+                                          "Isru Chag", "Yom Kippur Katan", "BeHaB", "Purim Meshulash"];
     
     /**
      * Returns the list of holidays transliterated into Latin chars. This is used by the
@@ -383,7 +383,7 @@ public class HebrewDateFormatter {
      *         "Erev Succos", "Succos", "Chol Hamoed Succos", "Hoshana Rabbah", "Shemini Atzeres", "Simchas Torah",
      *         "Erev Chanukah", "Chanukah", "Tenth of Teves", "Tu B'Shvat", "Fast of Esther", "Purim", "Shushan Purim",
      *         "Purim Katan", "Rosh Chodesh", "Yom HaShoah", "Yom Hazikaron", "Yom Ha'atzmaut", "Yom Yerushalayim",
-     *         "Lag B'Omer", "Shushan Purim Katan", "Isru Chag"].
+     *         "Lag B'Omer", "Shushan Purim Katan", "Isru Chag", "Yom Kippur Katan", "BeHaB", "Purim Meshulash"].
      *
      * @see #setTransliteratedMonthList(String[])
      * @see #formatYomTov(JewishCalendar)
@@ -446,7 +446,8 @@ public class HebrewDateFormatter {
         "חול המועד סוכות", "הושענא רבה", "שמיני עצרת", "שמחת תורה", "ערב חנוכה",
         "חנוכה", "עשרה בטבת", "ט״ו בשבט", "תענית אסתר", "פורים",
         "שושן פורים", "פורים קטן", "ראש חודש", "יום השואה", "יום הזיכרון",
-        "יום העצמאות", "יום ירושלים", "ל״ג בעומר", "שושן פורים קטן", "אסרו חג"
+        "יום העצמאות", "יום ירושלים", "ל״ג בעומר", "שושן פורים קטן", "אסרו חג",
+        "יום כיפור קטן", "בה״ב", "פורים משולש"
     ];
     
     public final var tekufaNames = ["Tishri", "Tevet", "Nissan", "Tammuz"]
@@ -466,7 +467,10 @@ public class HebrewDateFormatter {
             return hebrewFormat ? (formatHebrewNumber(number: dayOfChanukah).appending(" ").appending(hebrewHolidays[index]))
             : (transliteratedHolidays[index].appending(" ").appending(String(dayOfChanukah)));
         }
-        return index == -1 ? "" : hebrewFormat ? hebrewHolidays[index] : transliteratedHolidays[index];
+        let holidays = hebrewFormat ? hebrewHolidays : transliteratedHolidays
+        // a list set with setTransliteratedHolidayList(transliteratedHolidays:) before Purim Meshulash was added may not have
+        // all the holidays
+        return index == -1 || index >= holidays.count ? "" : holidays[index];
     }
     
     /**

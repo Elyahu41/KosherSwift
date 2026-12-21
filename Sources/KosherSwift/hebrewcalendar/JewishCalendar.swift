@@ -227,6 +227,21 @@ public class JewishCalendar: Equatable {
      * @see #isYomKippurKatan()
      */
     public static let YOM_KIPPUR_KATAN = 36;
+    /**
+     * The Monday, Thursday and Monday after the first <em>Shabbos</em> after <em>Rosh Chodesh Cheshvan</em> and <em>Iyar</em>) are BeHab
+     * days. This constant is not actively in use.
+     * @see #isBeHaB()
+     */
+    public static let BEHAB = 37;
+    /**
+     * <em>Purim Meshulash</em>, the Sunday 16th of Adar (or Adar II on leap years) after ``SHUSHAN_PURIM`` falls on
+     * <em>Shabbos</em>. In walled cities such as Yerushalayim, Purim is then spread over three days: the <em>Megillah</em>
+     * is read and <em>matanos la'evyonim</em> are given on Friday, <em>Al Hanissim</em> is said on <em>Shabbos</em>, and
+     * the <em>seudah</em> and <em>mishloach manos</em> are on Sunday. This is returned by ``getYomTovIndex()``
+     * whether or not the location is a mukaf choma.
+     * @see #isPurimMeshulash()
+     */
+    public static let PURIM_MESHULASH = 38;
     
     /**
      * the Jewish epoch using the RD (Rata Die/Fixed Date or Reingold Dershowitz) day used in Calendrical Calculations.
@@ -1493,30 +1508,6 @@ public class JewishCalendar: Equatable {
     }
     
     /**
-     * Computes the absolute date from a Gregorian date. ND+ER
-     *
-     * @param year
-     *            the Gregorian year
-     * @param month
-     *            the Gregorian month. Unlike the Java Calendar where January has the value of 0, This expects a 1 for
-     *            January
-     * @param dayOfMonth
-     *            the day of the month (1st, 2nd, etc...)
-     * @return the absolute Gregorian day
-     */
-    func gregorianDateToAbsDate(year:Int, month:Int, dayOfMonth:Int) -> Int {
-        var absDate = dayOfMonth
-        for m in stride(from: month-1, to: 0, by: -1) {
-            absDate += getLastDayOfGregorianMonth(month: m, year: year)
-        }
-        return (absDate // days this year
-                + 365 * (year - 1) // days in previous years ignoring leap days
-                + (year - 1) / 4 // Julian leap days before this year
-                - (year - 1) / 100 // minus prior century years
-                + (year - 1) / 400); // plus prior years divisible by 400
-    }
-    
-    /**
      * Returns is the year passed in is a <a href=
      * "https://en.wikipedia.org/wiki/Leap_year#Gregorian_calendar">Gregorian leap year</a>.
      * @param year the Gregorian year
@@ -1538,51 +1529,59 @@ public class JewishCalendar: Equatable {
      *         evening).
      */
     public func getJewishCalendarElapsedDays(year:Int) -> Int {
-        let chalakimSince = getChalakimSinceMoladTohu(year: year, month: JewishCalendar.TISHREI)
-        let moladDay = Int64(chalakimSince / JewishCalendar.CHALAKIM_PER_DAY)
-        let moladParts = Int64(chalakimSince - chalakimSince / JewishCalendar.CHALAKIM_PER_DAY * JewishCalendar.CHALAKIM_PER_DAY)
-        // delay Rosh Hashana for the 4 dechiyos
-        return addDechiyos(year: year, moladDay: Int(moladDay), moladParts: Int(moladParts))
+        // Ben Joffe's year_to_rd(), see the comment below this method. The wrapping (&) operators on UInt32 match the unsigned
+        // 32-bit arithmetic of the original.
+        // Metonic cycle (235 months per 19 years)
+        let m = UInt32(truncatingIfNeeded: year &* 235 &+ JewishCalendar.SHIFT_M)
+        let month = UInt32(truncatingIfNeeded: (UInt64(m) &* 1808407283) >> 35) // m / 19
+        let monthRemainder = m &- 19 &* month
+        // Chalakim cycle: the excess chalakim of each month above 29 days, less whole weeks every 2^16 months
+        let monthHigh = month >> 16
+        let d = month &* JewishCalendar.MONTH_EXCESS_CHALAKIM &- monthHigh &* (JewishCalendar.WEEKS_PER_2_16_MONTHS_IN_DAYS &* 25920)
+        let dayOfMolad = d / 25920
+        let partsOfMolad = d % 25920
+        // Day of the week of the molad, Monday = 0 to Sunday = 6, as (month + dayOfMolad) % 7
+        let weekday = ((month &+ dayOfMolad) &* 613566757) >> 29
+        // The dechiyos. Molad Zaken (the molad at noon or later) and Lo ADU Rosh (Rosh Hashana can't be on Sunday,
+        // Wednesday or Friday) are built into the shifted epoch: a molad from noon on is counted from the next day, so
+        // the weekday is Wednesday, Friday or Sunday (2, 4 or 6) exactly when Rosh Hashana is postponed a day. GaTRaD (a
+        // Tuesday molad of a regular year at 9 hours 204 chalakim or later) and BeTuTaKPaT (a Monday molad after a leap
+        // year at 15 hours 589 chalakim or later) postpone a Tuesday molad by 2 days and a Monday molad by 1. As the day
+        // here starts at noon, 6 hours more are added to these limits.
+        let mondayPostponement: UInt32 = (monthRemainder < 7 && partsOfMolad >= 23269) ? 1 : 0 // BeTuTaKPaT
+        let tuesdayPostponement: UInt32 = (monthRemainder < 12 && partsOfMolad >= 16404) ? 2 : 0 // GaTRaD
+        let postponement: UInt32
+        if weekday > 1 {
+            postponement = 1 - (weekday % 2) // Lo ADU Rosh
+        } else {
+            postponement = weekday != 0 ? tuesdayPostponement : mondayPostponement
+        }
+        let days = month &* 29 &+ monthHigh &* JewishCalendar.WEEKS_PER_2_16_MONTHS_IN_DAYS &+ dayOfMolad &- JewishCalendar.SHIFT_D &+ postponement
+        return Int(Int32(bitPattern: days))
     }
-    
-    /**
-     * Adds the 4 dechiyos for molad Tishrei. These are:
-     * Lo ADU Rosh - Rosh Hashana can't fall on a Sunday, Wednesday or Friday. If the molad fell on one of these
-     * days, Rosh Hashana is delayed to the following day.
-     * Molad Zaken - If the molad of Tishrei falls after 12 noon, Rosh Hashana is delayed to the following day. If
-     * the following day is ADU, it will be delayed an additional day.
-     * GaTRaD - If on a non leap year the molad of Tishrei falls on a Tuesday (Ga) on or after 9 hours (T) and 204
-     * chalakim (TRaD) it is delayed till Thursday (one day delay, plus one day for Lo ADU Rosh)
-     * BeTuTaKFoT - if the year following a leap year falls on a Monday (Be) on or after 15 hours (Tu) and 589
-     * chalakim (TaKFoT) it is delayed till Tuesday
-     *
-     *
-     * @param year the year
-     * @param moladDay the molad day
-     * @param moladParts the molad parts
-     * @return the number of elapsed days in the JewishCalendar adjusted for the 4 dechiyos.
+
+    /*
+     * The start of the Jewish year is calculated with Ben Joffe's algorithm described in
+     * https://www.benjoffe.com/fast-hebrew-date (MIT License, Copyright (c) 2026 Ben Joffe,
+     * https://github.com/benjoffe/fast-world-calendars), as KosherJava does. It calculates the start of a year in constant
+     * time from the molad, with the dechiyos built into the arithmetic. The previous implementation calculated the molad
+     * of Tishrei and then added the dechiyos one at a time.
      */
-    func addDechiyos(year: Int, moladDay: Int, moladParts: Int) -> Int {
-        var roshHashanaDay = moladDay // if no dechiyos
-        // delay Rosh Hashana for the dechiyos of the Molad - new moon 1 - Molad Zaken, 2- GaTRaD 3- BeTuTaKFoT
-        if (moladParts >= 19440) || // Dechiya of Molad Zaken - molad is >= midday (18 hours * 1080 chalakim)
-            ((moladDay % 7) == 2 && // start Dechiya of GaTRaD - Ga = is a Tuesday
-             moladParts >= 9924 && // TRaD = 9 hours, 204 parts or later (9 * 1080 + 204)
-             !isJewishLeapYear(year: year)) || // of a non-leap year-end Dechiya of GaTRaD
-            ((moladDay % 7) == 1 && // start Dechiya of BeTuTaKFoT - Be = is on a Monday
-             moladParts >= 16789 && // TRaD = 15 hours, 589 parts or later (15 * 1080 + 589)
-             isJewishLeapYear(year: year - 1)) { // in a year following a leap year-end Dechiya of BeTuTaKFoT
-            roshHashanaDay += 1 // Then postpone Rosh HaShanah one day
-        }
-        // start 4th Dechiya - Lo ADU Rosh - Rosh Hashana can't occur on A- sunday, D- Wednesday, U - Friday
-        if (roshHashanaDay % 7 == 0) || // If Rosh HaShanah would occur on Sunday,
-            (roshHashanaDay % 7 == 3) || // or Wednesday,
-            (roshHashanaDay % 7 == 5) { // or Friday - end 4th Dechiya - Lo ADU Rosh
-            roshHashanaDay += 1 // Then postpone it one (more) day
-        }
-        return roshHashanaDay
-    }
-    
+
+    /** The excess chalakim of a month above 29 days (12 hours and 793 chalakim). */
+    private static let MONTH_EXCESS_CHALAKIM: UInt32 = 12 * 1080 + 793 // 13753
+
+    /** Whole weeks, in days, of the excess chalakim of 2^16 months. */
+    private static let WEEKS_PER_2_16_MONTHS_IN_DAYS: UInt32 = UInt32((UInt64(MONTH_EXCESS_CHALAKIM) << 16) / (25920 * 7) * 7) // 34769
+
+    /**
+     * The months and days (with the absolute date's offsets included) of an epoch shifted back by 423 cycles of
+     * 3,447,360 months and 5,358,031 days, to a year that starts on a Monday with a molad at the start of the day, so the
+     * arithmetic needs no other offsets and stays positive. The arithmetic wraps.
+     */
+    private static let SHIFT_M: Int = 1887378 + 181440 * 19 * 47 * 9 // 1,460,120,658
+    private static let SHIFT_D: UInt32 = 2933804 + 5358031 * 47 * 9 // 2,269,380,917
+
     /**
      * Returns the number of chalakim (parts - 1080 to the hour) from the original hypothetical Molad Tohu to the year
      * and month passed in.
@@ -1821,6 +1820,9 @@ public class JewishCalendar: Equatable {
                 if (day == 15) {
                     return JewishCalendar.SHUSHAN_PURIM;
                 }
+                if (day == 16 && dayOfWeek == 1) {
+                    return JewishCalendar.PURIM_MESHULASH;
+                }
             } else { // else if a leap year
                 if (day == 14) {
                     return JewishCalendar.PURIM_KATAN;
@@ -1841,6 +1843,9 @@ public class JewishCalendar: Equatable {
             }
             if (day == 15) {
                 return JewishCalendar.SHUSHAN_PURIM;
+            }
+            if (day == 16 && dayOfWeek == 1) {
+                return JewishCalendar.PURIM_MESHULASH;
             }
             break;
         default:
@@ -2262,6 +2267,17 @@ public class JewishCalendar: Equatable {
             return getYomTovIndex() == JewishCalendar.PURIM
         }
     }
+
+    /**
+     * Returns if the day is <em>Purim Meshulash</em>, the Sunday 16th of Adar (or Adar II on leap years) after
+     * <em>Shushan Purim</em> falls on <em>Shabbos</em>. This is returned regardless of ``getIsMukafChoma()``, and
+     * ``isPurim()`` returns false on this day.
+     * @return if the day is <em>Purim Meshulash</em>
+     * @see #PURIM_MESHULASH
+     */
+    public func isPurimMeshulash() -> Bool {
+        return getYomTovIndex() == JewishCalendar.PURIM_MESHULASH
+    }
     
     /**
      * Returns if the day is Rosh Chodesh. Rosh Hashana will return false
@@ -2331,19 +2347,6 @@ public class JewishCalendar: Equatable {
      */
     public func calculateMolad() {
         let chalakim = getChalakimSinceMoladTohu(year: getJewishYear(), month: getJewishMonth())
-        let moladToAbsDate = (chalakim / JewishCalendar.CHALAKIM_PER_DAY) + (JewishCalendar.JEWISH_EPOCH)
-        var year = moladToAbsDate / 366
-        while (moladToAbsDate >= gregorianDateToAbsDate(year: Int(year)+1,month: 1,dayOfMonth: 1)) {
-            year+=1
-        }
-        var month = 1
-        while (moladToAbsDate > gregorianDateToAbsDate(year: Int(year), month: month, dayOfMonth: getLastDayOfGregorianMonth(month: month, year: Int(year)))) {
-            month+=1
-        }
-        var dayOfMonth = Int(moladToAbsDate) - gregorianDateToAbsDate(year: Int(year), month: month, dayOfMonth: 1) + 1
-        if dayOfMonth > getLastDayOfGregorianMonth(month: month, year: Int(year)) {
-            dayOfMonth = getLastDayOfGregorianMonth(month: month, year: Int(year))
-        }
         let conjunctionDay = chalakim / JewishCalendar.CHALAKIM_PER_DAY
         let conjunctionParts = chalakim - conjunctionDay * JewishCalendar.CHALAKIM_PER_DAY
         
@@ -2359,19 +2362,6 @@ public class JewishCalendar: Equatable {
      */
     public func getMoladAsString() -> String {
         let chalakim = getChalakimSinceMoladTohu(year: getJewishYear(), month: getJewishMonth())
-        let moladToAbsDate = (chalakim / JewishCalendar.CHALAKIM_PER_DAY) + (JewishCalendar.JEWISH_EPOCH)
-        var year = moladToAbsDate / 366
-        while (moladToAbsDate >= gregorianDateToAbsDate(year: Int(year)+1,month: 1,dayOfMonth: 1)) {
-            year+=1
-        }
-        var month = 1
-        while (moladToAbsDate > gregorianDateToAbsDate(year: Int(year), month: month, dayOfMonth: getLastDayOfGregorianMonth(month: month, year: Int(year)))) {
-            month+=1
-        }
-        var dayOfMonth = Int(moladToAbsDate) - gregorianDateToAbsDate(year: Int(year), month: month, dayOfMonth: 1) + 1
-        if dayOfMonth > getLastDayOfGregorianMonth(month: month, year: Int(year)) {
-            dayOfMonth = getLastDayOfGregorianMonth(month: month, year: Int(year))
-        }
         let conjunctionDay = chalakim / JewishCalendar.CHALAKIM_PER_DAY
         let conjunctionParts = chalakim - conjunctionDay * JewishCalendar.CHALAKIM_PER_DAY
         
@@ -2401,19 +2391,6 @@ public class JewishCalendar: Equatable {
      */
     public func getMoladAsDate() -> Date {
         let chalakim = getChalakimSinceMoladTohu(year: getJewishYear(), month: getJewishMonth())
-        let moladToAbsDate = (chalakim / JewishCalendar.CHALAKIM_PER_DAY) + (JewishCalendar.JEWISH_EPOCH)
-        var year = moladToAbsDate / 366
-        while (moladToAbsDate >= gregorianDateToAbsDate(year: Int(year)+1,month: 1,dayOfMonth: 1)) {
-            year+=1
-        }
-        var month = 1
-        while (moladToAbsDate > gregorianDateToAbsDate(year: Int(year), month: month, dayOfMonth: getLastDayOfGregorianMonth(month: month, year: Int(year)))) {
-            month+=1
-        }
-        var dayOfMonth = Int(moladToAbsDate) - gregorianDateToAbsDate(year: Int(year), month: month, dayOfMonth: 1) + 1
-        if dayOfMonth > getLastDayOfGregorianMonth(month: month, year: Int(year)) {
-            dayOfMonth = getLastDayOfGregorianMonth(month: month, year: Int(year))
-        }
         let conjunctionDay = chalakim / JewishCalendar.CHALAKIM_PER_DAY
         let conjunctionParts = chalakim - conjunctionDay * JewishCalendar.CHALAKIM_PER_DAY
         
