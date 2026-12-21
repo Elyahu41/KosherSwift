@@ -2391,6 +2391,8 @@ public class JewishCalendar: Equatable {
      */
     public func getMoladAsDate() -> Date {
         let chalakim = getChalakimSinceMoladTohu(year: getJewishYear(), month: getJewishMonth())
+        // the Gregorian date of the absolute date (days since January 1, 0001) of the molad, 719163 being 1970-01-01
+        let moladDate = LocalDate(epochDay: Int(chalakim / JewishCalendar.CHALAKIM_PER_DAY + JewishCalendar.JEWISH_EPOCH) - 719163)
         let conjunctionDay = chalakim / JewishCalendar.CHALAKIM_PER_DAY
         let conjunctionParts = chalakim - conjunctionDay * JewishCalendar.CHALAKIM_PER_DAY
         
@@ -2411,7 +2413,7 @@ public class JewishCalendar: Equatable {
         // being incorrectly off by an hour in the summer due to DST. Proper adjustment for the actual time in DST will be done by the date
         // formatter class used to display the Date.
         let wholeSeconds = moladSeconds.rounded(.down)
-        var moladDay = DateComponents(calendar: calendar, timeZone: TimeZone(identifier: "GMT+2")!, year: Int(year), month: Int(month), day: Int(dayOfMonth), hour: Int(moladHours), minute: Int(moladMinutes), second: Int(wholeSeconds), nanosecond: Int((moladSeconds - wholeSeconds) * 1_000_000_000))
+        var moladDay = DateComponents(calendar: calendar, timeZone: TimeZone(identifier: "GMT+2")!, year: moladDate.year, month: moladDate.month, day: moladDate.day, hour: Int(moladHours), minute: Int(moladMinutes), second: Int(wholeSeconds), nanosecond: Int((moladSeconds - wholeSeconds) * 1_000_000_000))
         
         // The Jewish day starts at 18:00: from hour 6 of it (midnight) on, the molad is on the next civil day.
         if moladHours >= 6 {
